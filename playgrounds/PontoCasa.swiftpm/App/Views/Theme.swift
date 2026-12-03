@@ -1,27 +1,59 @@
 import SwiftUI
 
 enum Theme {
-    /// Azul-petróleo institucional.
+    /// Terracota da casa (cor de destaque).
     static let brand = Color("AccentColor")
-    static let entry = Color.green
-    static let pause = Color.blue
-    static let exit = Color.red
-    static let secondary = Color.gray
+    static let entry = Casa.sage
+    static let pause = Casa.butter
+    static let back = Casa.serene
+    static let exit = Casa.terracotta
+    static let secondary = Casa.inkSoft
 
     static func color(for type: PunchType) -> Color {
         switch type {
         case .entrada: return entry
-        case .inicioIntervalo, .fimIntervalo: return pause
+        case .inicioIntervalo: return pause
+        case .fimIntervalo: return back
         case .saida: return exit
         }
     }
 
+    /// Cor para ícones e textos sobre fundo claro (o amarelo vira madeira).
+    static func accent(for type: PunchType) -> Color {
+        type == .inicioIntervalo ? Casa.honey : color(for: type)
+    }
+
+    /// Cor do texto sobre o botão (o amarelo pede texto escuro).
+    static func textColor(for type: PunchType) -> Color {
+        type == .inicioIntervalo ? Casa.ink : .white
+    }
+
     static func icon(for type: PunchType) -> String {
         switch type {
-        case .entrada: return "arrow.right.circle.fill"
+        case .entrada: return "figure.walk.arrival"
         case .inicioIntervalo: return "cup.and.saucer.fill"
         case .fimIntervalo: return "arrow.uturn.backward.circle.fill"
-        case .saida: return "arrow.left.circle.fill"
+        case .saida: return "figure.walk.departure"
+        }
+    }
+
+    /// Frase amigável na confirmação da marcação.
+    static func friendlyMessage(for type: PunchType) -> String {
+        switch type {
+        case .entrada: return "Bom trabalho!"
+        case .inicioIntervalo: return "Bom intervalo!"
+        case .fimIntervalo: return "Bem-vinda de volta!"
+        case .saida: return "Tenha um bom descanso!"
+        }
+    }
+
+    /// "Bom dia", "Boa tarde" ou "Boa noite".
+    static func greeting(at date: Date = .now) -> String {
+        let hour = Calendar.current.component(.hour, from: date)
+        switch hour {
+        case 5..<12: return "Bom dia"
+        case 12..<18: return "Boa tarde"
+        default: return "Boa noite"
         }
     }
 

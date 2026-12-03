@@ -14,15 +14,18 @@ struct PontoCasaApp: App {
                     .environment(network)
                     .environment(clock)
                     .modelContainer(DemoMode.container)
+                    .preferredColorScheme(.light)
             } else {
                 RootView()
                     .environment(network)
                     .environment(clock)
+                    .preferredColorScheme(.light)
             }
             #else
             RootView()
                 .environment(network)
                 .environment(clock)
+                .preferredColorScheme(.light)
             #endif
         }
         .modelContainer(for: [

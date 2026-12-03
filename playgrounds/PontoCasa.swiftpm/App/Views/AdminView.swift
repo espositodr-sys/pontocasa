@@ -344,7 +344,7 @@ struct PunchRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Image(systemName: Theme.icon(for: punch.type))
-                    .foregroundStyle(Theme.color(for: punch.type))
+                    .foregroundStyle(Theme.accent(for: punch.type))
                 Text(punch.type.label)
                     .font(.headline)
                 Spacer()

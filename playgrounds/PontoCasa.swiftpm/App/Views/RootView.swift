@@ -66,11 +66,10 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: "clock.badge.checkmark.fill")
-                .font(.system(size: 80))
-                .foregroundStyle(Theme.brand)
+            LanternView(size: 110)
             Text("PontoCasa")
-                .font(.largeTitle.bold())
+                .font(Casa.title(46, weight: .bold))
+                .foregroundStyle(Casa.ink)
             Text("Controle de jornada do trabalho doméstico.\nVamos fazer o cadastro inicial do empregador, da empregada e da jornada contratual.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
@@ -113,6 +112,14 @@ struct WelcomeView: View {
                 .foregroundStyle(.secondary)
         }
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            ZStack(alignment: .bottom) {
+                Casa.cream
+                TileFooter(height: 140)
+            }
+            .ignoresSafeArea()
+        }
         .sheet(isPresented: $showRestore) {
             RestoreView()
         }
