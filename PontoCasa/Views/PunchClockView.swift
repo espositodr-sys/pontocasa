@@ -237,10 +237,6 @@ struct PunchClockView: View {
     }
 }
 
-extension PunchType: Identifiable {
-    public var id: String { rawValue }
-}
-
 extension String {
     var capitalizedFirst: String {
         prefix(1).uppercased() + dropFirst()

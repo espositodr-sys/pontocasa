@@ -1,7 +1,9 @@
 import Foundation
 
 /// Tipos de marcação de ponto.
-public enum PunchType: String, Codable, CaseIterable, Sendable {
+public enum PunchType: String, Codable, CaseIterable, Identifiable, Sendable {
+    public var id: String { rawValue }
+
     case entrada
     case inicioIntervalo
     case fimIntervalo
