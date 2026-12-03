@@ -19,6 +19,8 @@ struct PunchClockView: View {
     @State private var showAdmin = false
     @State private var authError: String?
     @State private var saveError: String?
+    @State private var askRecordsPin = false
+    @State private var showRecords = false
 
     init(employee: Employee) {
         self.employee = employee
@@ -92,6 +94,17 @@ struct PunchClockView: View {
         }
         .fullScreenCover(isPresented: $showAdmin) {
             AdminView(employee: employee)
+        }
+        .sheet(isPresented: $askRecordsPin) {
+            PinPadView(employee: employee, type: .entrada, title: "Meus registros") {
+                askRecordsPin = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showRecords = true }
+            } onCancel: {
+                askRecordsPin = false
+            }
+        }
+        .fullScreenCover(isPresented: $showRecords) {
+            EmployeeRecordsView(employee: employee)
         }
         .alert("Não foi possível registrar", isPresented: Binding(
             get: { saveError != nil }, set: { if !$0 { saveError = nil } }
@@ -188,6 +201,14 @@ struct PunchClockView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            Button {
+                askRecordsPin = true
+            } label: {
+                Label("Meus registros e folhas de ponto", systemImage: "person.text.rectangle")
+                    .font(.callout)
+            }
+            .buttonStyle(.bordered)
+            .padding(.top, 4)
         }
     }
 
@@ -238,6 +259,8 @@ struct PunchClockView: View {
             AudioServicesPlaySystemSound(1407)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             confirmation = punch
+            // Primeira marcação após a virada do mês: gera a folha preliminar do mês anterior.
+            ReportService.ensurePreviousMonthPreliminary(employee: employee, context: context)
         } catch {
             saveError = error.localizedDescription
         }

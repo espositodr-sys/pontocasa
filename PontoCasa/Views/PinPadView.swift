@@ -5,6 +5,8 @@ import PontoCasaCore
 struct PinPadView: View {
     let employee: Employee
     let type: PunchType
+    /// Título alternativo (ex.: confirmação de ciência em vez de marcação de ponto).
+    var title: String? = nil
     let onSuccess: () -> Void
     let onCancel: () -> Void
 
@@ -22,9 +24,9 @@ struct PinPadView: View {
                 Spacer()
                 Button("Cancelar", action: onCancel)
             }
-            Label(type.buttonTitle, systemImage: Theme.icon(for: type))
+            Label(title ?? type.buttonTitle, systemImage: title == nil ? Theme.icon(for: type) : "checkmark.seal.fill")
                 .font(.title2.bold())
-                .foregroundStyle(Theme.color(for: type))
+                .foregroundStyle(title == nil ? Theme.color(for: type) : Theme.brand)
             Text("\(employee.firstName), digite seu PIN")
                 .font(.title3)
 
@@ -52,7 +54,7 @@ struct PinPadView: View {
                     .frame(maxWidth: 300, minHeight: 54)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Theme.color(for: type))
+            .tint(title == nil ? Theme.color(for: type) : Theme.brand)
             .disabled(!PinHasher.allowedLengths.contains(digits.count) || isLocked)
         }
         .padding(24)

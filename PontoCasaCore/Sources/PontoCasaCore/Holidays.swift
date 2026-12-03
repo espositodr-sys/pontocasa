@@ -1,7 +1,9 @@
 import Foundation
 
 /// Dia do calendário, independente de fuso (ano, mês, dia).
-public struct DayKey: Hashable, Comparable, Codable, Sendable, CustomStringConvertible {
+public struct DayKey: Hashable, Comparable, Codable, Identifiable, Sendable, CustomStringConvertible {
+    public var id: String { description }
+
     public var year: Int
     public var month: Int
     public var day: Int

@@ -22,7 +22,10 @@ struct AdminView: View {
                 }
 
                 Section("Apuração") {
+                    NavigationLink("Calendário e ajustes de marcação") { CalendarView(employee: employee) }
                     NavigationLink("Resumo do mês (horas, extras e faltas)") { MonthSummaryView(employee: employee) }
+                    NavigationLink("Fechamento e folha de ponto (PDF)") { MonthCloseView(employee: employee) }
+                    NavigationLink("Ciência da empregada nos ajustes") { AcknowledgementView(employee: employee) }
                     NavigationLink("Ocorrências (férias, folgas, faltas, atestados)") { OccurrenceListView(employee: employee) }
                     NavigationLink("Feriados estaduais e municipais") { HolidayListView() }
                 }
@@ -67,7 +70,7 @@ struct AdminView: View {
                 }
 
                 Section("Próximas etapas") {
-                    Label("Calendário, ajustes de marcação, fechamento do mês e folha em PDF chegam nas próximas versões.", systemImage: "hammer")
+                    Label("Backup, restauração e manual de uso chegam na próxima versão.", systemImage: "hammer")
                         .foregroundStyle(.secondary)
                 }
 
@@ -75,7 +78,7 @@ struct AdminView: View {
                     GuidanceRow(icon: "clock", text: "Mantenha ativado Ajustes > Geral > Data e Hora > Definir Automaticamente.")
                     GuidanceRow(icon: "lock.ipad", text: "Para deixar o iPad só no PontoCasa, use Ajustes > Acessibilidade > Acesso Guiado e toque três vezes no botão lateral com o app aberto.")
                     GuidanceRow(icon: "bolt.fill", text: "Deixe o iPad na tomada: a tela fica sempre ligada enquanto o PontoCasa está aberto.")
-                    GuidanceRow(icon: "hand.raised.fill", text: "Nenhuma marcação pode ser apagada ou alterada pelo app. Correções serão feitas por ajustes justificados, mantendo o registro original.")
+                    GuidanceRow(icon: "hand.raised.fill", text: "Nenhuma marcação pode ser apagada ou alterada pelo app. Correções são feitas por ajustes justificados no Calendário, mantendo o registro original.")
                     LabeledContent("Aparelho", value: DeviceInfo.description)
                 }
             }

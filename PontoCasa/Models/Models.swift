@@ -234,6 +234,138 @@ final class CustomHoliday {
     }
 }
 
+/// Ajuste de marcação: inclusão, correção ou desconsideração. Nunca altera o
+/// registro original, que fica permanentemente vinculado ao ajuste.
+@Model
+final class PunchAdjustment {
+    @Attribute(.unique) var id: UUID
+    var employeeID: UUID
+    var kindRaw: String
+    /// Marcação original (ou inclusão anterior) a que o ajuste se refere.
+    var targetID: UUID?
+    var originalTypeRaw: String?
+    var originalTimestamp: Date?
+    var typeRaw: String
+    var newTimestamp: Date?
+    var justification: String
+    var responsible: String
+    var createdAt: Date
+    var ackRaw: String
+    var ackComment: String
+    var ackAt: Date?
+    /// Dia afetado (para listar e para o bloqueio de mês fechado).
+    var dayYear: Int
+    var dayMonth: Int
+    var dayDay: Int
+
+    init(
+        employeeID: UUID,
+        kind: AdjustmentKind,
+        target: Punch?,
+        targetAdjustment: PunchAdjustment?,
+        type: PunchType,
+        newTimestamp: Date?,
+        justification: String,
+        responsible: String,
+        day: DayKey
+    ) {
+        self.id = UUID()
+        self.employeeID = employeeID
+        self.kindRaw = kind.rawValue
+        self.targetID = target?.id ?? targetAdjustment?.id
+        self.originalTypeRaw = target?.typeRaw ?? targetAdjustment?.typeRaw
+        self.originalTimestamp = target?.timestamp ?? targetAdjustment?.newTimestamp
+        self.typeRaw = type.rawValue
+        self.newTimestamp = newTimestamp
+        self.justification = justification
+        self.responsible = responsible
+        self.createdAt = .now
+        self.ackRaw = AcknowledgementStatus.pendente.rawValue
+        self.ackComment = ""
+        self.ackAt = nil
+        self.dayYear = day.year
+        self.dayMonth = day.month
+        self.dayDay = day.day
+    }
+
+    var kind: AdjustmentKind { AdjustmentKind(rawValue: kindRaw) ?? .correcao }
+    var type: PunchType { PunchType(rawValue: typeRaw) ?? .entrada }
+    var originalType: PunchType? { originalTypeRaw.flatMap(PunchType.init(rawValue:)) }
+    var ack: AcknowledgementStatus { AcknowledgementStatus(rawValue: ackRaw) ?? .pendente }
+    var dayKey: DayKey { DayKey(year: dayYear, month: dayMonth, day: dayDay) }
+
+    var input: AdjustmentInput {
+        AdjustmentInput(id: id, kind: kind, targetID: targetID, type: type, date: newTimestamp, createdAt: createdAt)
+    }
+
+    /// Descrição curta: "Saída 16:00 → 17:00".
+    var summary: String {
+        let new = newTimestamp.map { Formatters.shortTime.string(from: $0) } ?? ""
+        let old = originalTimestamp.map { Formatters.shortTime.string(from: $0) } ?? ""
+        switch kind {
+        case .inclusao: return "\(type.label) incluída às \(new)"
+        case .correcao:
+            let oldLabel = originalType.map { $0 == type ? "" : "\($0.label) → " } ?? ""
+            return "\(oldLabel)\(type.label) \(old) → \(new)"
+        case .desconsiderar: return "\(originalType?.label ?? type.label) das \(old) desconsiderada"
+        }
+    }
+}
+
+enum ReportStatus: String, Codable {
+    case preliminar
+    case fechado
+    case substituido
+
+    var label: String {
+        switch self {
+        case .preliminar: return "Preliminar"
+        case .fechado: return "Fechada"
+        case .substituido: return "Substituída por retificação"
+        }
+    }
+}
+
+/// Folha mensal gerada (preliminar ou fechada). Versões anteriores são mantidas.
+@Model
+final class MonthReport {
+    @Attribute(.unique) var id: UUID
+    var employeeID: UUID
+    var year: Int
+    var month: Int
+    /// 0 = preliminar; 1, 2, ... = fechamentos e retificações.
+    var version: Int
+    var statusRaw: String
+    var createdAt: Date
+    var reportID: String
+    var contentHash: String
+    @Attribute(.externalStorage) var pdfData: Data
+    var csv: String
+    var note: String
+    var reopenedAt: Date?
+    var reopenReason: String
+
+    init(employeeID: UUID, year: Int, month: Int, version: Int, status: ReportStatus,
+         reportID: String, contentHash: String, pdfData: Data, csv: String, note: String) {
+        self.id = UUID()
+        self.employeeID = employeeID
+        self.year = year
+        self.month = month
+        self.version = version
+        self.statusRaw = status.rawValue
+        self.createdAt = .now
+        self.reportID = reportID
+        self.contentHash = contentHash
+        self.pdfData = pdfData
+        self.csv = csv
+        self.note = note
+        self.reopenedAt = nil
+        self.reopenReason = ""
+    }
+
+    var status: ReportStatus { ReportStatus(rawValue: statusRaw) ?? .preliminar }
+}
+
 enum AuditKind: String, Codable {
     case cadastro
     case contrato
@@ -244,6 +376,8 @@ enum AuditKind: String, Codable {
     case acessoAdministrativo
     case ocorrencia
     case feriado
+    case ajuste
+    case fechamento
 
     var label: String {
         switch self {
@@ -256,6 +390,8 @@ enum AuditKind: String, Codable {
         case .acessoAdministrativo: return "Acesso administrativo"
         case .ocorrencia: return "Ocorrência"
         case .feriado: return "Feriado"
+        case .ajuste: return "Ajuste de marcação"
+        case .fechamento: return "Fechamento do mês"
         }
     }
 }

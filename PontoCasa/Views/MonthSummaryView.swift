@@ -79,7 +79,7 @@ struct MonthSummaryView: View {
                     }
                 }
                 Section {
-                    Text("Valores calculados automaticamente a partir das marcações. Não substituem a conferência da contabilidade. A folha mensal em PDF chega no próximo passo.")
+                    Text("Valores calculados automaticamente a partir das marcações. Não substituem a conferência da contabilidade.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
