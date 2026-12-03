@@ -4,10 +4,11 @@ import PontoCasaCore
 enum Theme {
     /// Terracota da casa (cor de destaque).
     static let brand = Color("AccentColor")
-    static let entry = Casa.sage
+    // Tons um pouco mais fortes que a paleta, para o texto branco ter bom contraste.
+    static let entry = Color(hex: 0x6E8E62)
     static let pause = Casa.butter
-    static let back = Casa.serene
-    static let exit = Casa.terracotta
+    static let back = Color(hex: 0x557A8B)
+    static let exit = Color(hex: 0xC9622F)
     static let secondary = Casa.inkSoft
 
     static func color(for type: PunchType) -> Color {

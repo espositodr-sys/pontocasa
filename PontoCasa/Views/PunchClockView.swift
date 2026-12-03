@@ -187,7 +187,7 @@ struct PunchClockView: View {
             Spacer()
             StatusPill(
                 icon: Theme.icon(for: network.status),
-                text: network.status.label,
+                text: sizeClass == .regular ? network.status.label : "",
                 color: network.status == .wifi || network.status == .cabo ? Casa.sage : Casa.terracotta
             )
             Button {
@@ -443,7 +443,13 @@ struct StatusPill: View {
     let color: Color
 
     var body: some View {
-        Label(text, systemImage: icon)
+        Group {
+            if text.isEmpty {
+                Image(systemName: icon)
+            } else {
+                Label(text, systemImage: icon)
+            }
+        }
             .font(.callout.weight(.medium))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -478,7 +484,7 @@ struct PunchButton: View {
                     .minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: compact ? 120 : 168)
+            .frame(maxWidth: .infinity, minHeight: compact ? 120 : 200)
             .foregroundStyle(Theme.textColor(for: type))
             .background(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -501,9 +507,7 @@ struct PunchButton: View {
                         .padding(12)
                 }
             }
-            .opacity(isSuggested ? 1 : 0.78)
             .shadow(color: Theme.color(for: type).opacity(isSuggested ? 0.45 : 0.18), radius: isSuggested ? 14 : 6, y: isSuggested ? 8 : 3)
-            .scaleEffect(isSuggested ? 1 : 0.97)
         }
         .buttonStyle(PressableStyle())
         .accessibilityHint(isSuggested ? "Próxima marcação sugerida" : "")

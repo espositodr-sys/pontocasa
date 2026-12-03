@@ -172,11 +172,13 @@ struct BrandMark: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            LanternView(size: compact ? 30 : 40)
+            LanternView(size: compact ? 36 : 50)
             VStack(alignment: .leading, spacing: 0) {
                 Text("PontoCasa")
-                    .font(Casa.title(compact ? 22 : 28, weight: .bold))
+                    .font(Casa.title(compact ? 24 : 30, weight: .bold))
                     .foregroundStyle(Casa.ink)
+                    .lineLimit(1)
+                    .fixedSize()
                 if !compact {
                     Text("Controle de jornada doméstica")
                         .font(.footnote)
