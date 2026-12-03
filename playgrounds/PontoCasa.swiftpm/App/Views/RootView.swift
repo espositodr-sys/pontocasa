@@ -17,7 +17,7 @@ struct RootView: View {
                 ProgressView("Apagando os dados...")
                     .task { eraseAll() }
             } else if let employee = employees.first, !employers.isEmpty, PinStore.hasPin(for: employee.id) {
-                PunchClockView(employee: employee)
+                MainShell(employee: employee)
             } else if let employee = employees.first, !employers.isEmpty {
                 // Dados restaurados de um backup: falta o PIN (não vai no backup).
                 NewPinView(employee: employee)

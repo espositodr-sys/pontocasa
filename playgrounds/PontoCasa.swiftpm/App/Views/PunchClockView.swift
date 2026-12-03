@@ -15,8 +15,6 @@ struct PunchClockView: View {
 
     @State private var pendingType: PunchType?
     @State private var confirmation: Punch?
-    @State private var showAdmin = false
-    @State private var authError: String?
     @State private var saveError: String?
     @State private var askRecordsPin = false
     @State private var showRecords = false
@@ -92,7 +90,9 @@ struct PunchClockView: View {
             .ignoresSafeArea()
             ScrollView {
                 VStack(spacing: sizeClass == .regular ? 24 : 16) {
-                    header
+                    if sizeClass != .regular {
+                        header
+                    }
                     if sizeClass == .regular {
                         HStack(alignment: .top, spacing: 24) {
                             VStack(spacing: 20) {
@@ -101,7 +101,8 @@ struct PunchClockView: View {
                                 buttons
                             }
                             .frame(maxWidth: .infinity)
-                            VStack(spacing: 20) {
+                            VStack(alignment: .trailing, spacing: 20) {
+                                header
                                 todayCard
                                 recordsButton
                             }
@@ -135,9 +136,6 @@ struct PunchClockView: View {
             } onCancel: {
                 pendingType = nil
             }
-        }
-        .fullScreenCover(isPresented: $showAdmin) {
-            AdminView(employee: employee)
         }
         .sheet(isPresented: $askRecordsPin) {
             PinPadView(employee: employee, type: .entrada, title: "Meus registros") {
@@ -180,38 +178,18 @@ struct PunchClockView: View {
 
     // MARK: - Partes da tela
 
+    /// No iPad o logotipo já aparece no menu lateral; aqui fica só o status da rede.
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            BrandMark(compact: sizeClass != .regular)
+            if sizeClass != .regular {
+                BrandMark(compact: true)
+            }
             Spacer()
             StatusPill(
                 icon: Theme.icon(for: network.status),
                 text: sizeClass == .regular ? network.status.label : "",
                 color: network.status == .wifi || network.status == .cabo ? Casa.sage : Casa.terracotta
             )
-            Button {
-                Task {
-                    switch await AdminAuth.authenticate() {
-                    case .granted:
-                        context.audit(.acessoAdministrativo, "Acesso à área administrativa.")
-                        showAdmin = true
-                    case .denied(let message):
-                        authError = message
-                    }
-                }
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.title3)
-                    .foregroundStyle(Casa.inkSoft)
-                    .frame(width: 44, height: 44)
-                    .background(Casa.paper)
-                    .clipShape(Circle())
-                    .shadow(color: Casa.honey.opacity(0.12), radius: 6, y: 3)
-            }
-            .accessibilityLabel("Área administrativa")
-            .popover(isPresented: Binding(get: { authError != nil }, set: { if !$0 { authError = nil } })) {
-                Text(authError ?? "").padding().frame(maxWidth: 320)
-            }
         }
     }
 
