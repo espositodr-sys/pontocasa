@@ -18,6 +18,13 @@ public struct Reminder: Equatable, Sendable {
     /// Identifica o aviso do dia, para tocar o som uma única vez.
     public var id: String
 
+    public init(kind: ReminderKind, scheduled: Date, minutesLeft: Int, id: String) {
+        self.kind = kind
+        self.scheduled = scheduled
+        self.minutesLeft = minutesLeft
+        self.id = id
+    }
+
     public var title: String {
         switch kind {
         case .breakStart:
