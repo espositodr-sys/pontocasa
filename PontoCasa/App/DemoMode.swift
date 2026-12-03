@@ -6,7 +6,7 @@ import PontoCasaCore
 /// Modo de demonstração, só na versão de testes (Debug): abre uma tela específica
 /// com dados fictícios em memória, para gerar capturas de tela no simulador.
 /// Uso: iniciar o app com os argumentos `-demoScreen ponto` (ou admin, calendario,
-/// resumo, fechamento, dia, pdf, pin, registros).
+/// resumo, fechamento, dia, pdf, pin, registros, backup, manual, limitacoes, restaurar, restaurado).
 enum DemoMode {
     static var screen: String? {
         UserDefaults.standard.string(forKey: "demoScreen")
@@ -185,8 +185,128 @@ struct DemoRootView: View {
             PinPadView(employee: employee, type: .saida) {} onCancel: {}
         case "registros":
             EmployeeRecordsView(employee: employee)
+        case "backup":
+            NavigationStack { BackupView() }
+        case "manual":
+            NavigationStack { DemoManualView() }
+        case "limitacoes":
+            NavigationStack { LimitationsView() }
+        case "restaurar":
+            DemoRestorePreview()
+        case "restaurado":
+            DemoRestoredView(year: prev.year, month: prev.month)
         default:
             PunchClockView(employee: employee)
+        }
+    }
+}
+
+/// Manual com todos os tópicos abertos (para a captura).
+struct DemoManualView: View {
+    var body: some View {
+        List {
+            Section("Para a empregada") {
+                ForEach(ManualContent.employee) { topic in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(topic.title, systemImage: topic.icon).font(.headline)
+                        ForEach(topic.paragraphs, id: \.self) { Text(LocalizedStringKey($0)).font(.callout) }
+                    }
+                }
+            }
+            Section("Para o empregador") {
+                ForEach(ManualContent.employer.prefix(2)) { topic in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(topic.title, systemImage: topic.icon).font(.headline)
+                        ForEach(topic.paragraphs, id: \.self) { Text(LocalizedStringKey($0)).font(.callout) }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Manual de uso")
+    }
+}
+
+/// Gera um backup dos dados de exemplo, lê de volta e mostra a tela de restauração.
+struct DemoRestorePreview: View {
+    @Environment(\.modelContext) private var context
+    @State private var loaded: (file: BackupFile, problems: [BackupProblem])?
+    @State private var failure: String?
+
+    var body: some View {
+        Group {
+            if let loaded {
+                RestoreView(preloaded: loaded)
+            } else {
+                Text(failure ?? "Gerando backup...")
+            }
+        }
+        .onAppear {
+            do {
+                let url = try BackupService.writeBackup(context: context)
+                loaded = try BackupService.read(url: url)
+                if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                    try? FileManager.default.removeItem(at: docs.appendingPathComponent("backup-demo.json"))
+                    try? FileManager.default.copyItem(at: url, to: docs.appendingPathComponent("backup-demo.json"))
+                }
+            } catch {
+                failure = "Falha: \(error.localizedDescription)"
+            }
+        }
+    }
+}
+
+/// Restaura o backup dos dados de exemplo num banco vazio e mostra o resumo do mês
+/// calculado a partir dos dados restaurados (deve ser igual ao original).
+struct DemoRestoredView: View {
+    let year: Int
+    let month: Int
+    @Environment(\.modelContext) private var context
+    @State private var restored: ModelContainer?
+    @State private var failure: String?
+
+    var body: some View {
+        Group {
+            if let restored, let employee = (try? restored.mainContext.fetch(FetchDescriptor<Employee>()))?.first {
+                NavigationStack {
+                    List {
+                        Section("Banco restaurado") {
+                            let integrity = PunchRecorder.verifyIntegrity(in: restored.mainContext)
+                            Label("\(integrity.count) marcações, \(integrity.issues.count) inconsistências",
+                                  systemImage: integrity.issues.isEmpty ? "checkmark.seal.fill" : "xmark.octagon.fill")
+                            let original = JornadaService.month(year: year, month: month, employee: employee, context: context)
+                            let copy = JornadaService.month(year: year, month: month, employee: employee, context: restored.mainContext)
+                            LabeledContent("Trabalhadas (original)", value: TimeText.duration(minutes: original.workedMinutes))
+                            LabeledContent("Trabalhadas (restaurado)", value: TimeText.duration(minutes: copy.workedMinutes))
+                            LabeledContent("Ajustes restaurados", value: "\(JornadaService.adjustments(for: employee.id, in: restored.mainContext).count)")
+                            LabeledContent("Folhas restauradas", value: "\((try? restored.mainContext.fetchCount(FetchDescriptor<MonthReport>())) ?? 0)")
+                            LabeledContent("PIN no aparelho", value: PinStore.hasPin(for: employee.id) ? "sim" : "não")
+                        }
+                        Section("Auditoria do banco restaurado") {
+                            ForEach(((try? restored.mainContext.fetch(FetchDescriptor<AuditEvent>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []).prefix(4)) { event in
+                                Text(event.message).font(.callout)
+                            }
+                        }
+                    }
+                    .navigationTitle("Teste de restauração")
+                }
+            } else {
+                Text(failure ?? "Restaurando...")
+            }
+        }
+        .onAppear {
+            do {
+                let url = try BackupService.writeBackup(context: context)
+                let file = try BackupService.read(url: url).file
+                let schema = Schema([
+                    Employer.self, Employee.self, ContractVersion.self, Punch.self, AuditEvent.self,
+                    OccurrenceRecord.self, CustomHoliday.self, PunchAdjustment.self, MonthReport.self,
+                ])
+                let container = try ModelContainer(for: schema, configurations: ModelConfiguration("restaurado", schema: schema, isStoredInMemoryOnly: true))
+                try BackupService.restore(file, context: container.mainContext)
+                restored = container
+            } catch {
+                failure = "Falha na restauração: \(error.localizedDescription)"
+            }
         }
     }
 }
