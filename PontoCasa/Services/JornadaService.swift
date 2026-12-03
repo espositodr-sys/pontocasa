@@ -5,7 +5,7 @@ import PontoCasaCore
 /// Junta os dados gravados no aparelho e chama o motor de cálculo do núcleo.
 @MainActor
 enum JornadaService {
-    static var calendar: Calendar {
+    nonisolated static var calendar: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = .current
         c.locale = Locale(identifier: "pt_BR")
