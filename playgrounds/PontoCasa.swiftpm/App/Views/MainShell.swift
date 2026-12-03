@@ -254,6 +254,8 @@ struct SideMenu: View {
                             .frame(width: 30)
                         Text(section.title(compact: false))
                             .font(.headline)
+                            .lineLimit(1)
+                            .fixedSize()
                         Spacer()
                         if badges[section] == true {
                             Circle().fill(Casa.terracotta).frame(width: 9, height: 9)
@@ -290,7 +292,7 @@ struct SideMenu: View {
         .padding(.horizontal, 18)
         .padding(.top, 28)
         .padding(.bottom, 20)
-        .frame(width: 250)
+        .frame(width: 260)
         .frame(maxHeight: .infinity)
         .background(Casa.paper.opacity(0.7).ignoresSafeArea())
     }
