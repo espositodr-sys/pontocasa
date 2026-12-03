@@ -205,6 +205,7 @@ struct BottomTabBar: View {
                     VStack(spacing: 4) {
                         Image(systemName: section.icon)
                             .font(.system(size: 22, weight: .semibold))
+                            .frame(height: 28)
                             .overlay(alignment: .topTrailing) {
                                 if badges[section] == true {
                                     Circle().fill(Casa.terracotta).frame(width: 9, height: 9).offset(x: 5, y: -3)
@@ -240,7 +241,7 @@ struct SideMenu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrandMark()
+            BrandMark(showsTagline: false)
                 .padding(.bottom, 24)
             ForEach(AppSection.allCases) { section in
                 let selected = section == selection
@@ -277,7 +278,7 @@ struct SideMenu: View {
             Spacer()
             if unlocked && selection.isProtected {
                 Button(action: lock) {
-                    Label("Bloquear e voltar ao ponto", systemImage: "lock.fill")
+                    Label("Bloquear", systemImage: "lock.fill")
                         .font(.callout.weight(.semibold))
                         .foregroundStyle(Casa.terracotta)
                         .padding(.horizontal, 14)
@@ -289,7 +290,7 @@ struct SideMenu: View {
         .padding(.horizontal, 18)
         .padding(.top, 28)
         .padding(.bottom, 20)
-        .frame(width: 270)
+        .frame(width: 250)
         .frame(maxHeight: .infinity)
         .background(Casa.paper.opacity(0.7).ignoresSafeArea())
     }

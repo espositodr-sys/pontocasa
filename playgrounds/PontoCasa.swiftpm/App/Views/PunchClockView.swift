@@ -95,19 +95,18 @@ struct PunchClockView: View {
                     }
                     if sizeClass == .regular {
                         HStack(alignment: .top, spacing: 24) {
-                            VStack(spacing: 20) {
-                                greetingAndClock
-                                notices
-                                buttons
-                            }
-                            .frame(maxWidth: .infinity)
-                            VStack(alignment: .trailing, spacing: 20) {
+                            greetingAndClock
+                                .frame(maxWidth: .infinity)
+                            VStack(alignment: .trailing, spacing: 16) {
                                 header
                                 todayCard
-                                recordsButton
                             }
-                            .frame(width: 330)
+                            .frame(width: 340)
                         }
+                        notices
+                        buttons
+                        recordsButton
+                            .frame(maxWidth: 520)
                     } else {
                         greetingAndClock
                         notices
@@ -234,7 +233,8 @@ struct PunchClockView: View {
     private var buttons: some View {
         let compact = sizeClass != .regular
         let spacing: CGFloat = compact ? 12 : 18
-        let columns = [GridItem(.flexible(), spacing: spacing), GridItem(.flexible(), spacing: spacing)]
+        // iPhone: 2 x 2. iPad: os quatro lado a lado.
+        let columns = Array(repeating: GridItem(.flexible(), spacing: spacing), count: compact ? 2 : 4)
         return VStack(spacing: 10) {
             LazyVGrid(columns: columns, spacing: spacing) {
                 ForEach(PunchType.allCases, id: \.self) { type in

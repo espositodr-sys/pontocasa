@@ -169,6 +169,7 @@ struct TileFooter: View {
 /// Logotipo: luminária + "PontoCasa".
 struct BrandMark: View {
     var compact = false
+    var showsTagline = true
 
     var body: some View {
         HStack(spacing: 10) {
@@ -179,7 +180,7 @@ struct BrandMark: View {
                     .foregroundStyle(Casa.ink)
                     .lineLimit(1)
                     .fixedSize()
-                if !compact {
+                if !compact && showsTagline {
                     Text("Controle de jornada doméstica")
                         .font(.footnote)
                         .foregroundStyle(Casa.inkSoft)
