@@ -74,6 +74,13 @@ struct MonthCloseView: View {
     @State private var reopenReason = ""
     @State private var error: String?
 
+    init(employee: Employee, year: Int? = nil, month: Int? = nil) {
+        self.employee = employee
+        let now = Date()
+        _year = State(initialValue: year ?? Calendar.current.component(.year, from: now))
+        _month = State(initialValue: month ?? Calendar.current.component(.month, from: now))
+    }
+
     private var reports: [MonthReport] {
         allReports
             .filter { $0.employeeID == employee.id && $0.year == year && $0.month == month }
