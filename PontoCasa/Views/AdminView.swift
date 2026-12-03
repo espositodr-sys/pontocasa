@@ -21,6 +21,12 @@ struct AdminView: View {
                     NavigationLink("Jornada contratual") { ContractListView(employee: employee) }
                 }
 
+                Section("Apuração") {
+                    NavigationLink("Resumo do mês (horas, extras e faltas)") { MonthSummaryView(employee: employee) }
+                    NavigationLink("Ocorrências (férias, folgas, faltas, atestados)") { OccurrenceListView(employee: employee) }
+                    NavigationLink("Feriados estaduais e municipais") { HolidayListView() }
+                }
+
                 Section("Registros") {
                     NavigationLink("Histórico de marcações") { PunchHistoryView() }
                     NavigationLink("Verificar integridade") { IntegrityView() }
@@ -61,7 +67,7 @@ struct AdminView: View {
                 }
 
                 Section("Próximas etapas") {
-                    Label("Cálculo de horas, calendário, ajustes, fechamento do mês e folha em PDF chegam nas próximas versões.", systemImage: "hammer")
+                    Label("Calendário, ajustes de marcação, fechamento do mês e folha em PDF chegam nas próximas versões.", systemImage: "hammer")
                         .foregroundStyle(.secondary)
                 }
 

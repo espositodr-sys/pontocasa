@@ -165,6 +165,75 @@ final class Punch {
     }
 }
 
+/// Ocorrência administrativa de um dia (férias, folga, falta, atestado...).
+/// Não é apagada: quando lançada por engano, é cancelada com justificativa.
+@Model
+final class OccurrenceRecord {
+    @Attribute(.unique) var id: UUID
+    var employeeID: UUID
+    var year: Int
+    var month: Int
+    var day: Int
+    var kindRaw: String
+    var note: String
+    var createdAt: Date
+    var isCancelled: Bool
+    var cancelledAt: Date?
+    var cancelReason: String
+
+    init(employeeID: UUID, day: DayKey, kind: OccurrenceKind, note: String) {
+        self.id = UUID()
+        self.employeeID = employeeID
+        self.year = day.year
+        self.month = day.month
+        self.day = day.day
+        self.kindRaw = kind.rawValue
+        self.note = note
+        self.createdAt = .now
+        self.isCancelled = false
+        self.cancelledAt = nil
+        self.cancelReason = ""
+    }
+
+    var dayKey: DayKey { DayKey(year: year, month: month, day: day) }
+    var kind: OccurrenceKind { OccurrenceKind(rawValue: kindRaw) ?? .folga }
+    var value: DayOccurrence { DayOccurrence(day: dayKey, kind: kind, note: note) }
+}
+
+/// Feriado estadual ou municipal cadastrado pelo empregador.
+@Model
+final class CustomHoliday {
+    @Attribute(.unique) var id: UUID
+    var year: Int
+    var month: Int
+    var day: Int
+    var name: String
+    var scopeRaw: String
+    /// Repete todo ano na mesma data (ex.: aniversário da cidade).
+    var repeatsYearly: Bool
+    var createdAt: Date
+
+    init(day: DayKey, name: String, scope: HolidayScope, repeatsYearly: Bool) {
+        self.id = UUID()
+        self.year = day.year
+        self.month = day.month
+        self.day = day.day
+        self.name = name
+        self.scopeRaw = scope.rawValue
+        self.repeatsYearly = repeatsYearly
+        self.createdAt = .now
+    }
+
+    var scope: HolidayScope { HolidayScope(rawValue: scopeRaw) ?? .municipal }
+
+    func holiday(forYear target: Int) -> Holiday? {
+        if repeatsYearly {
+            return Holiday(day: DayKey(year: target, month: month, day: day), name: name, scope: scope)
+        }
+        return target == year ? Holiday(day: DayKey(year: year, month: month, day: day), name: name, scope: scope) : nil
+    }
+}
+
 enum AuditKind: String, Codable {
     case cadastro
     case contrato
@@ -173,6 +242,8 @@ enum AuditKind: String, Codable {
     case relogio
     case integridade
     case acessoAdministrativo
+    case ocorrencia
+    case feriado
 
     var label: String {
         switch self {
@@ -183,6 +254,8 @@ enum AuditKind: String, Codable {
         case .relogio: return "Relógio"
         case .integridade: return "Integridade"
         case .acessoAdministrativo: return "Acesso administrativo"
+        case .ocorrencia: return "Ocorrência"
+        case .feriado: return "Feriado"
         }
     }
 }

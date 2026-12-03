@@ -3,11 +3,13 @@
 Controle eletrônico de jornada do trabalho doméstico para iPhone e iPad, feito em Swift e SwiftUI.
 Funciona offline, sem anúncios e sem serviços pagos. Os dados ficam só no aparelho.
 
-> **Estado atual: passo 1 (fundação).** Já funciona: cadastro do empregador, da empregada e da jornada contratual
+> **Estado atual: passo 2 (cálculos).** Já funciona: cadastro do empregador, da empregada e da jornada contratual
 > (com versões e data de vigência), tela de ponto com relógio, 4 botões e PIN, registros encadeados por hash
 > (não podem ser apagados nem alterados pelo app), alertas de alteração de relógio e fuso, histórico,
-> verificação de integridade e auditoria.
-> **Ainda não:** cálculo de horas, ajustes justificados, calendário, fechamento do mês e folha em PDF (próximos passos).
+> verificação de integridade, auditoria, **resumo de horas do mês** (extras diárias e semanais, atrasos, noturno,
+> domingos e feriados, intervalo, compensação), **ocorrências** (férias, folgas, faltas, atestados) e **feriados**.
+> Regras em [docs/REGRAS_DE_CALCULO.md](docs/REGRAS_DE_CALCULO.md).
+> **Ainda não:** ajustes justificados de marcação, calendário visual, fechamento do mês e folha em PDF (passo 3).
 
 ## Como instalar no iPad ou iPhone (conta Apple gratuita)
 
@@ -46,8 +48,9 @@ porque isso apaga os registros.
 | Pasta | O que tem |
 | --- | --- |
 | `PontoCasa/` | App SwiftUI (telas, banco local SwiftData, Keychain, monitores de rede e relógio) |
-| `PontoCasaCore/` | Regras em Swift puro, com testes automatizados (hash, PIN, CPF, sequência, relógio, contrato) |
+| `PontoCasaCore/` | Regras em Swift puro, com testes automatizados (cálculo da jornada, feriados, hash, PIN, CPF, relógio, contrato) |
 | `docs/LIMITACOES.md` | Limitações técnicas e jurídicas |
+| `docs/REGRAS_DE_CALCULO.md` | Como as horas são apuradas |
 | `.github/workflows/ci.yml` | Testes no Linux e compilação do app no macOS a cada envio |
 
 Rodar os testes do núcleo no Mac: `swift test --package-path PontoCasaCore`.

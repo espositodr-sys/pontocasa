@@ -145,6 +145,13 @@ struct PunchClockView: View {
         HStack(spacing: 12) {
             StatusPill(icon: Theme.icon(for: network.status), text: network.status.label, color: network.status == .wifi ? .green : .orange)
             StatusPill(icon: "person.fill.checkmark", text: status.label, color: Theme.brand)
+            if let today = JornadaService.today(employee: employee, context: context), today.workedMinutes > 0 {
+                StatusPill(
+                    icon: "hourglass",
+                    text: "Hoje: \(TimeText.duration(minutes: today.workedMinutes))",
+                    color: Theme.secondary
+                )
+            }
             if let last = window.last {
                 StatusPill(
                     icon: "clock.arrow.circlepath",
