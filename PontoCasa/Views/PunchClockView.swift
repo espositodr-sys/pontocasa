@@ -259,6 +259,8 @@ struct PunchClockView: View {
             AudioServicesPlaySystemSound(1407)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             confirmation = punch
+            // Primeira marcação após a virada do mês: gera a folha preliminar do mês anterior.
+            ReportService.ensurePreviousMonthPreliminary(employee: employee, context: context)
         } catch {
             saveError = error.localizedDescription
         }

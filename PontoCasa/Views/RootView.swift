@@ -4,6 +4,7 @@ import SwiftData
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(ClockMonitor.self) private var clock
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Employer.createdAt) private var employers: [Employer]
     @Query(sort: \Employee.createdAt) private var employees: [Employee]
 
@@ -19,9 +20,16 @@ struct RootView: View {
             clock.onAlert = { [context] message in
                 context.audit(.relogio, message, alert: true)
             }
-            if let employee = employees.first, !employers.isEmpty {
-                ReportService.ensurePreviousMonthPreliminary(employee: employee, context: context)
-            }
+            ensurePreliminary()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { ensurePreliminary() }
+        }
+    }
+
+    private func ensurePreliminary() {
+        if let employee = employees.first, !employers.isEmpty {
+            ReportService.ensurePreviousMonthPreliminary(employee: employee, context: context)
         }
     }
 }
