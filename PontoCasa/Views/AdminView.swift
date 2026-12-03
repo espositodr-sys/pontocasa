@@ -21,6 +21,14 @@ struct AdminView: View {
                     NavigationLink("Jornada contratual") { ContractListView(employee: employee) }
                 }
 
+                Section("Tela de ponto") {
+                    NavigationLink {
+                        ReminderSettingsView()
+                    } label: {
+                        Label("Avisos de horário (intervalo e saída)", systemImage: "bell.badge")
+                    }
+                }
+
                 Section("Apuração") {
                     NavigationLink("Calendário e ajustes de marcação") { CalendarView(employee: employee) }
                     NavigationLink("Resumo do mês (horas, extras e faltas)") { MonthSummaryView(employee: employee) }

@@ -20,6 +20,14 @@ struct PunchClockView: View {
     @State private var saveError: String?
     @State private var askRecordsPin = false
     @State private var showRecords = false
+    @State private var now = Date()
+    @State private var playedReminders: Set<String> = []
+    @State private var earlyReturnMinutes: Int?
+
+    @AppStorage(ReminderPreferences.enabledKey) private var remindersOn = true
+    @AppStorage(ReminderPreferences.soundKey) private var soundOn = true
+    @AppStorage(ReminderPreferences.breakLeadKey) private var breakLead = 5
+    @AppStorage(ReminderPreferences.endLeadKey) private var endLead = 10
 
     init(employee: Employee) {
         self.employee = employee
@@ -57,6 +65,23 @@ struct PunchClockView: View {
         PunchSequence.status(after: window.map(\.type))
     }
 
+    /// Marcações da jornada em aberto, com horário.
+    private var openJourney: [(type: PunchType, date: Date)] {
+        let open = PunchSequence.openJourney(window.map(\.type))
+        return window.suffix(open.count).map { (type: $0.type, date: $0.timestamp) }
+    }
+
+    private var currentReminder: Reminder? {
+        guard remindersOn else { return nil }
+        return Reminders.active(
+            terms: currentContract?.terms,
+            journey: openJourney,
+            now: now,
+            settings: ReminderSettings(breakLeadMinutes: breakLead, endLeadMinutes: endLead),
+            calendar: JornadaService.calendar
+        )
+    }
+
     var body: some View {
         ZStack {
             Color(.systemGroupedBackground).ignoresSafeArea()
@@ -65,6 +90,10 @@ struct PunchClockView: View {
                     header
                     ClockFace()
                     statusRow
+                    if let reminder = currentReminder {
+                        ReminderBanner(reminder: reminder)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     if let message = clock.lastAlertMessage {
                         alertBanner(message)
                     }
@@ -111,6 +140,23 @@ struct PunchClockView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(saveError ?? "")
+        }
+        .alert(
+            "Ainda faltam \(earlyReturnMinutes ?? 0) min de intervalo",
+            isPresented: Binding(get: { earlyReturnMinutes != nil }, set: { if !$0 { earlyReturnMinutes = nil } })
+        ) {
+            Button("Continuar no intervalo", role: .cancel) { earlyReturnMinutes = nil }
+            Button("Registrar o retorno agora") {
+                earlyReturnMinutes = nil
+                pendingType = .fimIntervalo
+            }
+        } message: {
+            Text("O intervalo previsto é de \(currentContract?.breakDurationMinutes ?? 0) minutos. Se precisar voltar antes, você pode registrar o retorno mesmo assim.")
+        }
+        .animation(.easeInOut, value: currentReminder?.id)
+        .onReceive(Timer.publish(every: 10, on: .main, in: .common).autoconnect()) { date in
+            now = date
+            playReminderSoundIfNeeded()
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -192,6 +238,11 @@ struct PunchClockView: View {
             LazyVGrid(columns: columns, spacing: spacing) {
                 ForEach(PunchType.allCases, id: \.self) { type in
                     PunchButton(type: type, isSuggested: type == suggested, compact: compact) {
+                        if remindersOn, type == .fimIntervalo,
+                           let left = Reminders.breakMinutesLeft(terms: currentContract?.terms, journey: openJourney, now: .now) {
+                            earlyReturnMinutes = left
+                            return
+                        }
                         pendingType = type
                     }
                 }
@@ -242,6 +293,19 @@ struct PunchClockView: View {
         .padding()
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    // MARK: - Avisos
+
+    /// Toca o som uma vez quando o aviso aparece e outra vez no horário previsto.
+    private func playReminderSoundIfNeeded() {
+        guard let reminder = currentReminder else { return }
+        let key = reminder.id + (reminder.minutesLeft == 0 ? "-agora" : "")
+        guard !playedReminders.contains(key) else { return }
+        playedReminders.insert(key)
+        if reminder.minutesLeft == 0 { playedReminders.insert(reminder.id) }
+        if soundOn { ReminderPreferences.playSound() }
+        UIAccessibility.post(notification: .announcement, argument: reminder.title)
     }
 
     // MARK: - Registro
@@ -412,6 +476,11 @@ struct ConfirmationOverlay: View {
                     .monospacedDigit()
                 Text(Formatters.dayMonth.string(from: punch.timestamp))
                     .foregroundStyle(.secondary)
+                if punch.type == .saida {
+                    Text("Tenha um bom descanso!")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Theme.brand)
+                }
                 if !punch.flags.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(punch.flags, id: \.self) { flag in
@@ -435,5 +504,76 @@ struct ConfirmationOverlay: View {
             onDismiss()
         }
         .accessibilityAddTraits(.isModal)
+    }
+}
+
+// MARK: - Avisos de horário
+
+enum ReminderPreferences {
+    static let enabledKey = "avisos.ativos"
+    static let soundKey = "avisos.som"
+    static let breakLeadKey = "avisos.antecedenciaIntervalo"
+    static let endLeadKey = "avisos.antecedenciaSaida"
+
+    /// Som curto do sistema, tocado duas vezes. Segue o volume do iPad.
+    static func playSound() {
+        AudioServicesPlayAlertSound(1005)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { AudioServicesPlayAlertSound(1005) }
+    }
+}
+
+struct ReminderBanner: View {
+    let reminder: Reminder
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: reminder.kind == .breakStart ? "cup.and.saucer.fill" : "door.left.hand.open")
+                .font(.system(size: 34))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(reminder.title)
+                    .font(.title3.bold())
+                Text(reminder.detail(time: Formatters.shortTime.string(from: reminder.scheduled)))
+                    .font(.callout)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+        .background(reminder.kind == .breakStart ? Color.blue : Color.orange)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Configuração dos avisos (área administrativa).
+struct ReminderSettingsView: View {
+    @AppStorage(ReminderPreferences.enabledKey) private var remindersOn = true
+    @AppStorage(ReminderPreferences.soundKey) private var soundOn = true
+    @AppStorage(ReminderPreferences.breakLeadKey) private var breakLead = 5
+    @AppStorage(ReminderPreferences.endLeadKey) private var endLead = 10
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Mostrar avisos na tela de ponto", isOn: $remindersOn)
+                Toggle("Tocar som", isOn: $soundOn)
+                    .disabled(!remindersOn)
+                Button("Testar o som") { ReminderPreferences.playSound() }
+            } footer: {
+                Text("Os avisos seguem a jornada contratual e só aparecem com o PontoCasa aberto na tela. Eles nunca impedem uma marcação. O som segue o volume do iPad.")
+            }
+            Section("Quando avisar") {
+                Stepper("Intervalo: \(breakLead) min antes", value: $breakLead, in: 1...30)
+                Stepper("Saída: \(endLead) min antes", value: $endLead, in: 1...60)
+            }
+            Section("Mensagens") {
+                Label("\"Hora de iniciar seu intervalo\", antes do intervalo previsto.", systemImage: "cup.and.saucer")
+                Label("\"Ainda faltam X min de intervalo\", se tentar registrar o retorno antes de completar o intervalo. Ela pode registrar mesmo assim.", systemImage: "timer")
+                Label("\"Faltam X minutos para o término da sua jornada\", antes da saída prevista.", systemImage: "door.left.hand.open")
+                Label("\"Tenha um bom descanso!\", ao registrar a saída.", systemImage: "moon.stars")
+            }
+        }
+        .navigationTitle("Avisos de horário")
     }
 }

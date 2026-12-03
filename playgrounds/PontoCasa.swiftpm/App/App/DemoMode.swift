@@ -192,11 +192,29 @@ struct DemoRootView: View {
             NavigationStack { LimitationsView() }
         case "restaurar":
             DemoRestorePreview()
+        case "avisos":
+            DemoRemindersView()
         case "restaurado":
             DemoRestoredView(year: prev.year, month: prev.month)
         default:
             PunchClockView(employee: employee)
         }
+    }
+}
+
+/// Exemplos dos avisos da tela de ponto (para a captura).
+struct DemoRemindersView: View {
+    var body: some View {
+        let calendar = JornadaService.calendar
+        let today = DayKey(.now, calendar: calendar)
+        VStack(spacing: 20) {
+            ReminderBanner(reminder: Reminder(kind: .breakStart, scheduled: today.date(atMinute: 12 * 60, in: calendar), minutesLeft: 5, id: "a"))
+            ReminderBanner(reminder: Reminder(kind: .end, scheduled: today.date(atMinute: 17 * 60, in: calendar), minutesLeft: 10, id: "b"))
+            ReminderBanner(reminder: Reminder(kind: .end, scheduled: today.date(atMinute: 17 * 60, in: calendar), minutesLeft: 0, id: "c"))
+            NavigationStack { ReminderSettingsView() }
+        }
+        .padding()
+        .background(Color(.systemGroupedBackground))
     }
 }
 

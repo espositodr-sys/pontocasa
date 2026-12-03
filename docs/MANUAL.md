@@ -20,6 +20,15 @@ Este manual tem duas partes: o **guia rápido da empregada** (pode ser impresso 
 O botão destacado é a próxima marcação esperada, mas você pode tocar em qualquer outro se precisar.
 O horário registrado é sempre o do momento do toque.
 
+### Avisos na tela
+
+Com o PontoCasa aberto, o iPad toca um som e mostra um aviso:
+- **"Hora de iniciar seu intervalo"**, alguns minutos antes do intervalo previsto.
+- **"Ainda faltam X min de intervalo"**, se tocar em *Retorno do intervalo* antes de completar o intervalo.
+  Você pode continuar no intervalo ou registrar o retorno mesmo assim.
+- **"Faltam X minutos para o término da sua jornada"**, antes da saída prevista.
+- **"Tenha um bom descanso!"**, ao registrar a saída.
+
 ### Se algo der errado
 
 - **Tocou no botão errado ou esqueceu de marcar:** não tem problema. Avise o empregador, que fará um ajuste
@@ -73,6 +82,7 @@ Toque na engrenagem no canto da tela de ponto e confirme com Face ID, Touch ID o
 | Ocorrências | Férias, folgas, faltas, atestados, licenças |
 | Feriados estaduais e municipais | Os nacionais já estão no app |
 | Histórico, integridade e auditoria | Todas as marcações, a verificação da cadeia de hashes e o registro de tudo o que foi feito |
+| Avisos de horário | Ligar ou desligar os avisos e o som, e escolher a antecedência |
 | Backup e restauração | Guardar uma cópia dos dados fora do iPad |
 
 ### Ajustar uma marcação
