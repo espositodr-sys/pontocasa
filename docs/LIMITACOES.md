@@ -9,7 +9,7 @@ mas a validação final é da contabilidade ou de um advogado trabalhista.
 
 | Limitação | Como o PontoCasa lida com ela |
 | --- | --- |
-| **Instalação sem App Store.** Com Apple ID gratuito, o app expira em 7 dias. iCloud e TestFlight exigem a conta paga (US$ 99/ano). | Reinstalar pelo Xcode a cada 7 dias (os dados permanecem). Sem iCloud: backup manual para fora do aparelho (veja abaixo). |
+| **Instalação sem App Store.** Com Apple ID gratuito, o app expira em 7 dias. iCloud e TestFlight exigem a conta paga (US$ 99/ano). | Reinstalar pelo Sideloadly ou pelo Xcode a cada 7 dias (os dados permanecem). Sem iCloud: backup manual para fora do aparelho (veja abaixo). |
 | **Nome da rede Wi-Fi (SSID).** O iOS só informa com permissão de localização e a capacidade "Access WiFi Information", que pode não estar disponível na conta gratuita, e às vezes devolve vazio. | O app registra apenas o *tipo* de conexão (Wi-Fi, dados móveis, sem conexão). É um dado complementar: nunca bloqueia a marcação nem prova presença. |
 | **Alteração do relógio do aparelho.** O app não consegue impedir. | Compara o relógio do aparelho com um relógio interno que não pode ser ajustado e com a hora de um servidor na internet. Diferenças acima de 2 minutos geram alerta e ficam marcadas no registro. O horário registrado nunca é corrigido em silêncio. Com o app fechado, só a conferência com a internet detecta a diferença. |
 | **Imutabilidade total.** Quem tem o aparelho pode apagar o app e os dados. | Nenhuma tela altera ou apaga marcações. Cada registro é encadeado por hash SHA-256 ao anterior, então alterações, exclusões ou inserções por fora do app ficam evidentes na verificação de integridade. A prova principal continua sendo a folha impressa e assinada. |

@@ -50,11 +50,11 @@ enum ManualContent {
         ]),
         ManualTopic(title: "Backup", icon: "externaldrive", paragraphs: [
             "Os dados ficam **só neste iPad**. Toda semana e depois de fechar o mês, use **Backup e restauração > Fazer backup e guardar fora do aparelho** e salve no iCloud Drive, Google Drive, pendrive, AirDrop para o Mac ou no seu e-mail.",
-            "Um bom momento é quando reinstalar o app pelo Xcode, a cada 7 dias.",
+            "Um bom momento é quando reinstalar o app, a cada 7 dias.",
             "Para restaurar num iPad novo: instale o app, toque em **Restaurar de um backup** na tela inicial, antes de qualquer cadastro, e depois cadastre um PIN novo para a empregada.",
         ]),
         ManualTopic(title: "A cada 7 dias", icon: "arrow.clockwise", paragraphs: [
-            "Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac, abra o projeto no Xcode e clique em ▶︎. Os dados continuam no iPad.",
+            "Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac e instale de novo pelo Sideloadly (sempre com o mesmo Apple ID) ou pelo Xcode. Os dados continuam no iPad.",
             "**Nunca apague o app** sem ter um backup recente guardado fora do iPad.",
         ]),
         ManualTopic(title: "Problemas comuns", icon: "wrench.and.screwdriver", paragraphs: [
@@ -114,7 +114,7 @@ struct LimitationsView: View {
         ("internaldrive", "Dados só neste aparelho",
          "Sem iCloud (exige conta paga da Apple). Se o iPad for perdido ou o app apagado, só o backup guardado fora recupera os dados."),
         ("arrow.clockwise", "Reinstalar a cada 7 dias",
-         "Limitação da conta gratuita da Apple. Os dados não se perdem ao reinstalar pelo Xcode."),
+         "Limitação da conta gratuita da Apple. Os dados não se perdem ao reinstalar com o mesmo Apple ID."),
         ("clock.badge.exclamationmark", "Relógio do aparelho",
          "O app não impede a mudança da hora, mas detecta e registra alertas. Mantenha a hora automática."),
         ("lock.shield", "Imutabilidade",

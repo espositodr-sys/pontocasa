@@ -50,7 +50,7 @@ Se discordar de algo, escreva em **Ressalvas** antes de assinar. Assinar não si
 
 ### Primeira configuração
 
-1. Instale o app pelo Xcode (passo a passo no [README](../README.md)).
+1. Instale o app com o Sideloadly ou o Xcode (passo a passo no [README](../README.md)).
 2. No iPad, configure um **código de acesso** e, se quiser, Face ID ou Touch ID: eles protegem a área administrativa.
 3. Ative **Ajustes > Geral > Data e Hora > Definir Automaticamente**.
 4. Abra o PontoCasa e toque em **Começar cadastro**: empregador, empregada, PIN dela e jornada contratual.
@@ -105,12 +105,12 @@ Os dados ficam **só no iPad**. Se ele quebrar, for perdido ou o app for apagado
   Ela não protege contra perda do aparelho.
 - **Toda semana e depois de fechar o mês**, faça o backup para fora: **Administração > Backup e restauração >
   Fazer backup e guardar fora do aparelho**, e escolha *Salvar em Arquivos* (iCloud Drive, Google Drive, pendrive),
-  AirDrop para o Mac ou o seu e-mail. Um bom momento é quando reinstalar o app pelo Xcode, a cada 7 dias.
+  AirDrop para o Mac ou o seu e-mail. Um bom momento é quando reinstalar o app, a cada 7 dias.
 - O arquivo tem dados pessoais: guarde-o em local protegido.
 
 ### Restaurar num iPad novo (ou depois de apagar o app)
 
-1. Instale o PontoCasa pelo Xcode.
+1. Instale o PontoCasa (Sideloadly ou Xcode).
 2. Na tela inicial, **antes de fazer qualquer cadastro**, toque em **Restaurar de um backup** e escolha o arquivo
    `PontoCasa_Backup_AAAA-MM-DD_HHMM.json`.
 3. Confira o resumo (empregada, número de marcações, período) e o resultado da conferência, e toque em **Restaurar**.
@@ -119,16 +119,16 @@ Os dados ficam **só no iPad**. Se ele quebrar, for perdido ou o app for apagado
 O app não restaura por cima de dados existentes, para nunca apagar nem misturar registros. A restauração fica
 anotada no histórico de auditoria.
 
-### A cada 7 dias: reinstalar pelo Xcode
+### A cada 7 dias: reinstalar o app
 
-Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac, abra o projeto no Xcode
-e clique em ▶︎. Os dados continuam lá. **Nunca apague o app do iPad** sem ter um backup recente fora dele.
+Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac e instale de novo pelo
+Sideloadly (com o mesmo Apple ID) ou pelo Xcode. Os dados continuam lá. **Nunca apague o app do iPad** sem ter um backup recente fora dele.
 
 ### Problemas comuns
 
 | Situação | O que fazer |
 | --- | --- |
-| "Não foi possível abrir o PontoCasa" / app não abre | Passaram 7 dias: reinstale pelo Xcode |
+| "Não foi possível abrir o PontoCasa" / app não abre | Passaram 7 dias: reinstale pelo Sideloadly ou Xcode |
 | Aviso de relógio alterado | Confira Data e Hora em Ajustes; depois, em Administração, toque em "Já conferi o relógio" |
 | Verificação de integridade com problema | Não apague nada. Anote o que apareceu e guarde um backup; o problema fica registrado na auditoria |
 | Empregada esqueceu o PIN | Administração > Alterar PIN da empregada |
