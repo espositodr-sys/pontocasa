@@ -13,7 +13,21 @@ Funciona offline, sem anúncios e sem serviços pagos. Os dados ficam só no apa
 > **backup** completo para fora do aparelho, **restauração** num iPad novo e **manual de uso**
 > ([docs/MANUAL.md](docs/MANUAL.md), também dentro do app).
 
-## Como instalar no iPad sem o Xcode (recomendado)
+## Como usar no iPad pelo Swift Playgrounds (sem Mac)
+
+O app gratuito **Swift Playground** da Apple roda o PontoCasa direto no iPad, sem Mac, sem Xcode e sem
+reinstalar a cada 7 dias. O PontoCasa abre de dentro do Playgrounds.
+
+1. No iPad, instale o **Swift Playground** pela App Store.
+2. Baixe `PontoCasa.swiftpm` (a pasta `playgrounds/PontoCasa.swiftpm` deste repositório, ou o arquivo
+   `PontoCasa.zip` que o Claude enviou) e salve no app **Arquivos**. Toque no .zip para descompactar.
+3. Toque em **PontoCasa**: ele abre no Playgrounds. Toque em ▶︎ para executar.
+4. Para deixar o iPad só no PontoCasa, use o **Acesso Guiado** com o app aberto em tela cheia.
+
+Cuidados: **não apague o projeto PontoCasa no Playgrounds**, porque os dados do app podem ir junto, e não
+altere o código. Faça o backup toda semana (Administração > Backup e restauração).
+
+## Como instalar no iPad com o Sideloadly (sem Xcode)
 
 Você precisa de um Mac (ou PC com Windows), de um cabo para ligar o iPad e de um Apple ID gratuito.
 Não precisa do Xcode.
