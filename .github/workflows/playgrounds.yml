@@ -1,0 +1,21 @@
+name: Projeto do Swift Playgrounds
+
+on:
+  push:
+    branches: [main, instalar-sem-xcode]
+    paths: ["playgrounds/**", ".github/workflows/playgrounds.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar o projeto de teste (.swiftpm)
+        working-directory: playgrounds/TestePontoCasa.swiftpm
+        run: |
+          set -o pipefail
+          xcodebuild -list
+          xcodebuild build -scheme "Teste PontoCasa" \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ../../build \
+            CODE_SIGNING_ALLOWED=NO | tail -20
