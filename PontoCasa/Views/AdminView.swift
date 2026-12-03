@@ -69,9 +69,34 @@ struct AdminView: View {
                     }
                 }
 
-                Section("Próximas etapas") {
-                    Label("Backup, restauração e manual de uso chegam na próxima versão.", systemImage: "hammer")
-                        .foregroundStyle(.secondary)
+                Section("Segurança dos dados e ajuda") {
+                    NavigationLink {
+                        BackupView()
+                    } label: {
+                        HStack {
+                            Label("Backup e restauração", systemImage: "externaldrive")
+                            Spacer()
+                            if BackupService.isExportOverdue {
+                                Text("Fazer backup")
+                                    .font(.caption.bold())
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2)
+                                    .background(Color.orange)
+                                    .foregroundStyle(.white)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                    NavigationLink {
+                        ManualView()
+                    } label: {
+                        Label("Manual de uso", systemImage: "book")
+                    }
+                    NavigationLink {
+                        LimitationsView()
+                    } label: {
+                        Label("Limitações e cuidados", systemImage: "exclamationmark.shield")
+                    }
                 }
 
                 Section("Orientações") {

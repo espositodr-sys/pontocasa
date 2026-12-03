@@ -12,6 +12,9 @@ struct RootView: View {
         Group {
             if let employee = employees.first, !employers.isEmpty, PinStore.hasPin(for: employee.id) {
                 PunchClockView(employee: employee)
+            } else if let employee = employees.first, !employers.isEmpty {
+                // Dados restaurados de um backup: falta o PIN (não vai no backup).
+                NewPinView(employee: employee)
             } else {
                 WelcomeView()
             }
@@ -21,9 +24,13 @@ struct RootView: View {
                 context.audit(.relogio, message, alert: true)
             }
             ensurePreliminary()
+            BackupService.automaticBackupIfNeeded(context: context)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { ensurePreliminary() }
+            if phase == .active {
+                ensurePreliminary()
+                BackupService.automaticBackupIfNeeded(context: context)
+            }
         }
     }
 
@@ -37,6 +44,7 @@ struct RootView: View {
 /// Primeira abertura: explica o app e leva ao cadastro inicial.
 struct WelcomeView: View {
     @State private var showSetup = false
+    @State private var showRestore = false
     @State private var authError: String?
 
     var body: some View {
@@ -64,6 +72,18 @@ struct WelcomeView: View {
                     .frame(maxWidth: 360, minHeight: 56)
             }
             .buttonStyle(.borderedProminent)
+            Button {
+                Task {
+                    switch await AdminAuth.authenticate(reason: "Restaurar os dados de um backup do PontoCasa") {
+                    case .granted: showRestore = true
+                    case .denied(let message): authError = message
+                    }
+                }
+            } label: {
+                Label("Restaurar de um backup", systemImage: "arrow.counterclockwise")
+                    .frame(maxWidth: 360, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
             if let authError {
                 Text(authError)
                     .font(.callout)
@@ -77,6 +97,9 @@ struct WelcomeView: View {
                 .foregroundStyle(.secondary)
         }
         .padding()
+        .sheet(isPresented: $showRestore) {
+            RestoreView()
+        }
         .sheet(isPresented: $showSetup) {
             SetupView()
                 .interactiveDismissDisabled()

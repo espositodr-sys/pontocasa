@@ -378,6 +378,7 @@ enum AuditKind: String, Codable {
     case feriado
     case ajuste
     case fechamento
+    case backup
 
     var label: String {
         switch self {
@@ -392,6 +393,7 @@ enum AuditKind: String, Codable {
         case .feriado: return "Feriado"
         case .ajuste: return "Ajuste de marcação"
         case .fechamento: return "Fechamento do mês"
+        case .backup: return "Backup e restauração"
         }
     }
 }

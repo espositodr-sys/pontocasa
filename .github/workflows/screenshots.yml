@@ -1,0 +1,77 @@
+name: Capturas de tela
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [capturas-de-tela, passo-4-backup]
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar para o simulador
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project PontoCasa.xcodeproj -scheme PontoCasa -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO | tail -5
+
+      - name: Capturar telas
+        env:
+          BUNDLE: io.github.espositodr-sys.pontocasa
+        run: |
+          set -x
+          APP=build/Build/Products/Debug-iphonesimulator/PontoCasa.app
+          mkdir -p capturas
+          pick() {
+            xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          data=json.load(sys.stdin)['devices']
+          want=sys.argv[1]
+          for runtime in sorted(data, reverse=True):
+              if 'iOS' not in runtime: continue
+              for d in data[runtime]:
+                  if d['name'].startswith(want):
+                      print(d['udid']); sys.exit(0)
+          " "$1"
+          }
+          IPAD=$(pick "iPad Pro 13" || true); [ -n "$IPAD" ] || IPAD=$(pick "iPad Air")
+          IPHONE=$(pick "iPhone 16 Pro" || true); [ -n "$IPHONE" ] || IPHONE=$(pick "iPhone")
+          echo "iPad=$IPAD iPhone=$IPHONE"
+          shoot() {
+            local udid=$1 prefix=$2; shift 2
+            xcrun simctl boot "$udid" || true
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl status_bar "$udid" override --time "09:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+            xcrun simctl install "$udid" "$APP"
+            for screen in "$@"; do
+              SIMCTL_CHILD_TZ=America/Sao_Paulo xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
+                -demoScreen "$screen" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR
+              sleep 8
+              xcrun simctl io "$udid" screenshot "capturas/${prefix}-${screen}.png"
+            done
+          }
+          shoot "$IPAD" ipad ponto pin admin calendario dia resumo fechamento pdf registros backup manual limitacoes restaurar restaurado
+          DATA=$(xcrun simctl get_app_container "$IPAD" "$BUNDLE" data)
+          cp "$DATA/Documents/folha-demo.pdf" capturas/ || true
+          cp "$DATA/Documents/folha-demo.csv" capturas/ || true
+          cp "$DATA/Documents/backup-demo.json" capturas/ || true
+          xcrun simctl shutdown "$IPAD" || true
+          shoot "$IPHONE" iphone ponto pin calendario resumo admin
+          ls -la capturas
+
+      - name: Publicar capturas no ramo "capturas-resultado"
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan capturas-resultado
+          git rm -rf --cached . > /dev/null
+          git add capturas
+          git commit -m "Capturas de tela ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push -f origin capturas-resultado

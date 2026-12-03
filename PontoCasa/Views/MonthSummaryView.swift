@@ -34,6 +34,13 @@ struct MonthSummaryView: View {
     @State private var month = Calendar.current.component(.month, from: .now)
     @State private var summary: MonthSummary?
 
+    init(employee: Employee, year: Int? = nil, month: Int? = nil) {
+        self.employee = employee
+        let now = Date()
+        _year = State(initialValue: year ?? Calendar.current.component(.year, from: now))
+        _month = State(initialValue: month ?? Calendar.current.component(.month, from: now))
+    }
+
     var body: some View {
         List {
             Section {

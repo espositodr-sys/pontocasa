@@ -155,7 +155,7 @@ struct PunchClockView: View {
     }
 
     private var statusRow: some View {
-        HStack(spacing: 12) {
+        FlowLayout(spacing: 8) {
             StatusPill(icon: Theme.icon(for: network.status), text: network.status.label, color: network.status == .wifi ? .green : .orange)
             StatusPill(icon: "person.fill.checkmark", text: status.label, color: Theme.brand)
             if let today = JornadaService.today(employee: employee, context: context), today.workedMinutes > 0 {
@@ -186,13 +186,13 @@ struct PunchClockView: View {
     }
 
     private var buttons: some View {
-        let columns = sizeClass == .regular
-            ? [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
-            : [GridItem(.flexible())]
+        let compact = sizeClass != .regular
+        let spacing: CGFloat = compact ? 10 : 16
+        let columns = [GridItem(.flexible(), spacing: spacing), GridItem(.flexible(), spacing: spacing)]
         return VStack(spacing: 8) {
-            LazyVGrid(columns: columns, spacing: 16) {
+            LazyVGrid(columns: columns, spacing: spacing) {
                 ForEach(PunchType.allCases, id: \.self) { type in
-                    PunchButton(type: type, isSuggested: type == suggested) {
+                    PunchButton(type: type, isSuggested: type == suggested, compact: compact) {
                         pendingType = type
                     }
                 }
@@ -311,18 +311,23 @@ struct StatusPill: View {
 struct PunchButton: View {
     let type: PunchType
     let isSuggested: Bool
+    /// Versão menor para o iPhone (tela estreita).
+    var compact = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 10) {
+            VStack(spacing: compact ? 6 : 10) {
                 Image(systemName: Theme.icon(for: type))
-                    .font(.system(size: 44))
+                    .font(.system(size: compact ? 28 : 44))
                 Text(type.buttonTitle)
-                    .font(.title2.bold())
+                    .font(compact ? .headline : .title2.bold())
                     .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, minHeight: 140)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: compact ? 96 : 140)
             .foregroundStyle(.white)
             .background(Theme.color(for: type).opacity(isSuggested ? 1 : 0.55))
             .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -335,6 +340,58 @@ struct PunchButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(isSuggested ? "Próxima marcação sugerida" : "")
+    }
+}
+
+/// Distribui as etiquetas em linhas, quebrando quando não cabem na largura.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        let width = rows.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width ?? width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let rows = arrange(width: bounds.width, subviews: subviews)
+        var y = bounds.minY
+        for row in rows {
+            var x = bounds.minX + (bounds.width - row.width) / 2
+            for index in row.indices {
+                let size = subviews[index].sizeThatFits(.init(width: bounds.width, height: nil))
+                subviews[index].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2),
+                                      proposal: .init(width: min(size.width, bounds.width), height: size.height))
+                x += min(size.width, bounds.width) + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private struct Row {
+        var indices: [Int] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var current = Row()
+        for index in subviews.indices {
+            let size = subviews[index].sizeThatFits(.init(width: width, height: nil))
+            let itemWidth = min(size.width, width)
+            let needed = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
+            if needed > width && !current.indices.isEmpty {
+                rows.append(current)
+                current = Row()
+            }
+            current.width = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
+            current.height = max(current.height, size.height)
+            current.indices.append(index)
+        }
+        if !current.indices.isEmpty { rows.append(current) }
+        return rows
     }
 }
 

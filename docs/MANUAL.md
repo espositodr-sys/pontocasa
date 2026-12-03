@@ -1,0 +1,135 @@
+# Manual de uso do PontoCasa
+
+Este manual tem duas partes: o **guia rápido da empregada** (pode ser impresso e deixado perto do iPad) e o
+**guia do empregador**. O mesmo conteúdo está no app, em **Administração > Manual de uso**.
+
+---
+
+## Parte 1: Guia rápido da empregada
+
+### Marcar o ponto
+
+1. Toque no botão da marcação:
+   - **Entrada** ao chegar.
+   - **Saída para intervalo** ao sair para o almoço ou descanso.
+   - **Retorno do intervalo** ao voltar.
+   - **Saída** ao ir embora.
+2. Digite o seu **PIN** e toque em **Confirmar**.
+3. Confira a tela verde com a marcação e o horário. Ela some sozinha em alguns segundos.
+
+O botão destacado é a próxima marcação esperada, mas você pode tocar em qualquer outro se precisar.
+O horário registrado é sempre o do momento do toque.
+
+### Se algo der errado
+
+- **Tocou no botão errado ou esqueceu de marcar:** não tem problema. Avise o empregador, que fará um ajuste
+  com justificativa. A marcação original nunca é apagada.
+- **Errou o PIN 5 vezes:** espere 1 minuto e tente de novo.
+- **Esqueceu o PIN:** o empregador cadastra um novo.
+- **Apareceu um aviso laranja na tela:** avise o empregador.
+
+### Consultar os seus registros
+
+Toque em **Meus registros e folhas de ponto** e digite o seu PIN. Você vê as suas marcações, os ajustes feitos
+pelo empregador e as folhas mensais.
+
+### Ciência dos ajustes
+
+Quando o empregador fizer um ajuste nas suas marcações, você precisa conferir. Abra **Meus registros e folhas de
+ponto > Ajustes para eu conferir** (ou o empregador entrega o iPad para você). Leia o ajuste e escolha
+**Estou ciente** ou **Discordo** (pode escrever um comentário). Confirme com o seu PIN.
+
+### Folha de ponto do mês
+
+No começo de cada mês o empregador imprime a folha do mês anterior. Confira os horários de cada dia e assine.
+Se discordar de algo, escreva em **Ressalvas** antes de assinar. Assinar não significa abrir mão de nenhum direito.
+
+---
+
+## Parte 2: Guia do empregador
+
+### Primeira configuração
+
+1. Instale o app pelo Xcode (passo a passo no [README](../README.md)).
+2. No iPad, configure um **código de acesso** e, se quiser, Face ID ou Touch ID: eles protegem a área administrativa.
+3. Ative **Ajustes > Geral > Data e Hora > Definir Automaticamente**.
+4. Abra o PontoCasa e toque em **Começar cadastro**: empregador, empregada, PIN dela e jornada contratual.
+5. Deixe o iPad na tomada, num lugar fixo da casa. Para que ele fique só no PontoCasa, use o
+   **Acesso Guiado** (Ajustes > Acessibilidade > Acesso Guiado; com o app aberto, toque três vezes no botão lateral).
+
+### Área administrativa
+
+Toque na engrenagem no canto da tela de ponto e confirme com Face ID, Touch ID ou o código do iPad.
+
+| Opção | Para que serve |
+| --- | --- |
+| Empregador / Empregada | Corrigir dados cadastrais |
+| Alterar PIN da empregada | Quando ela esquecer o PIN |
+| Jornada contratual | Mudar a jornada cria uma nova versão com data de início. As anteriores ficam guardadas |
+| Calendário e ajustes | Ver o mês, tocar num dia e incluir, corrigir ou desconsiderar marcações |
+| Resumo do mês | Horas trabalhadas, excedentes, faltas, horas noturnas, banco de horas |
+| Fechamento e folha de ponto | Prévia, fechamento, retificação, PDF e CSV |
+| Ciência da empregada | Entregar o iPad para ela confirmar os ajustes |
+| Ocorrências | Férias, folgas, faltas, atestados, licenças |
+| Feriados estaduais e municipais | Os nacionais já estão no app |
+| Histórico, integridade e auditoria | Todas as marcações, a verificação da cadeia de hashes e o registro de tudo o que foi feito |
+| Backup e restauração | Guardar uma cópia dos dados fora do iPad |
+
+### Ajustar uma marcação
+
+1. **Calendário e ajustes**, toque no dia.
+2. Escolha **Incluir marcação esquecida**, **Corrigir** (horário errado) ou **Desconsiderar** (botão errado).
+3. Escreva a justificativa. Ela é obrigatória e aparece na folha.
+4. Peça para a empregada dar ciência em **Ciência da empregada nos ajustes**.
+
+O registro original nunca é alterado: o ajuste fica vinculado a ele, e a folha marca o horário ajustado com `*`.
+
+### Fechar o mês
+
+1. No começo do mês, o app gera sozinho a **folha preliminar** do mês anterior.
+2. Em **Fechamento e folha de ponto**, resolva as pendências da lista (dias sem registro, marcações faltando,
+   ajustes sem ciência). Dias sem registro **não viram falta automaticamente**: lance a ocorrência certa.
+3. Veja a prévia e toque em **Fechar mês e gerar a folha**.
+4. Imprima por AirPrint ou envie o PDF. Colha a assinatura da empregada em cada dia e no final, e assine também.
+5. Envie o PDF e o CSV para a contabilidade, se for o caso.
+6. Para corrigir um mês fechado, use **Abrir retificação**: a versão anterior continua guardada e o novo fechamento
+   gera a versão seguinte (V2, V3...).
+
+Guarde as folhas assinadas por pelo menos **5 anos**.
+
+### Backup (muito importante)
+
+Os dados ficam **só no iPad**. Se ele quebrar, for perdido ou o app for apagado, os registros só voltam por um backup.
+
+- O app grava sozinho uma cópia por dia **dentro do iPad** (app Arquivos > No meu iPad > PontoCasa > Backups).
+  Ela não protege contra perda do aparelho.
+- **Toda semana e depois de fechar o mês**, faça o backup para fora: **Administração > Backup e restauração >
+  Fazer backup e guardar fora do aparelho**, e escolha *Salvar em Arquivos* (iCloud Drive, Google Drive, pendrive),
+  AirDrop para o Mac ou o seu e-mail. Um bom momento é quando reinstalar o app pelo Xcode, a cada 7 dias.
+- O arquivo tem dados pessoais: guarde-o em local protegido.
+
+### Restaurar num iPad novo (ou depois de apagar o app)
+
+1. Instale o PontoCasa pelo Xcode.
+2. Na tela inicial, **antes de fazer qualquer cadastro**, toque em **Restaurar de um backup** e escolha o arquivo
+   `PontoCasa_Backup_AAAA-MM-DD_HHMM.json`.
+3. Confira o resumo (empregada, número de marcações, período) e o resultado da conferência, e toque em **Restaurar**.
+4. Cadastre um **PIN novo** para a empregada (o PIN não vai no backup).
+
+O app não restaura por cima de dados existentes, para nunca apagar nem misturar registros. A restauração fica
+anotada no histórico de auditoria.
+
+### A cada 7 dias: reinstalar pelo Xcode
+
+Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac, abra o projeto no Xcode
+e clique em ▶︎. Os dados continuam lá. **Nunca apague o app do iPad** sem ter um backup recente fora dele.
+
+### Problemas comuns
+
+| Situação | O que fazer |
+| --- | --- |
+| "Não foi possível abrir o PontoCasa" / app não abre | Passaram 7 dias: reinstale pelo Xcode |
+| Aviso de relógio alterado | Confira Data e Hora em Ajustes; depois, em Administração, toque em "Já conferi o relógio" |
+| Verificação de integridade com problema | Não apague nada. Anote o que apareceu e guarde um backup; o problema fica registrado na auditoria |
+| Empregada esqueceu o PIN | Administração > Alterar PIN da empregada |
+| Marcação no dia errado ou passou da meia-noite | A jornada pertence ao dia da entrada; ajuste pelo calendário se necessário |

@@ -11,6 +11,13 @@ struct CalendarView: View {
     @State private var summary: MonthSummary?
     @State private var selected: DayKey?
 
+    init(employee: Employee, year: Int? = nil, month: Int? = nil) {
+        self.employee = employee
+        let now = Date()
+        _year = State(initialValue: year ?? Calendar.current.component(.year, from: now))
+        _month = State(initialValue: month ?? Calendar.current.component(.month, from: now))
+    }
+
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
 
     var body: some View {

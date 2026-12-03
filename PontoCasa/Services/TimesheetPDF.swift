@@ -35,7 +35,7 @@ enum TimesheetPDF {
 
     static let columns: [(title: String, width: CGFloat)] = [
         ("Data", 52), ("Dia", 34), ("Entrada", 44), ("Saída int.", 44), ("Retorno", 44),
-        ("Saída", 50), ("Total", 40), ("Excedente", 44), ("Observações", 254), ("Assinatura da empregada", 180),
+        ("Saída", 50), ("Total", 40), ("Excedente", 52), ("Observações", 246), ("Assinatura da empregada", 180),
     ]
 
     static let ink = UIColor.black

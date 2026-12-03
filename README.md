@@ -3,14 +3,15 @@
 Controle eletrônico de jornada do trabalho doméstico para iPhone e iPad, feito em Swift e SwiftUI.
 Funciona offline, sem anúncios e sem serviços pagos. Os dados ficam só no aparelho.
 
-> **Estado atual: passo 3 (ajustes, calendário, fechamento e PDF).** Já funciona: cadastro, tela de ponto com PIN,
+> **Estado atual: MVP completo (passo 4).** Já funciona: cadastro, tela de ponto com PIN,
 > registros encadeados por hash (não podem ser apagados nem alterados pelo app), alertas de relógio, resumo de horas
 > do mês (regras em [docs/REGRAS_DE_CALCULO.md](docs/REGRAS_DE_CALCULO.md)), ocorrências, feriados,
 > **calendário com ajustes justificados** (inclusão, correção e desconsideração, sempre vinculados ao original e com
 > ciência da empregada por PIN), **folha mensal em PDF** (A4 paisagem, assinatura diária, resumo, declaração,
 > número de relatório e versão) e **CSV**, compartilháveis por AirPrint, Arquivos, WhatsApp ou e-mail,
 > **fechamento do mês** com retificação em nova versão, **folha preliminar automática** e **consulta da empregada**.
-> **Ainda não:** backup e restauração, manual de uso (passo 4).
+> **backup** completo para fora do aparelho, **restauração** num iPad novo e **manual de uso**
+> ([docs/MANUAL.md](docs/MANUAL.md), também dentro do app).
 
 ## Como instalar no iPad ou iPhone (conta Apple gratuita)
 
@@ -35,7 +36,7 @@ Você precisa de um Mac com o **Xcode** (gratuito na App Store do Mac) e de um c
 
 Com a conta gratuita da Apple, o app instalado deixa de abrir depois de 7 dias. **Os dados não se perdem**:
 basta ligar o iPad no Mac, abrir o projeto no Xcode e clicar em ▶︎ de novo. Não apague o app do iPad,
-porque isso apaga os registros.
+porque isso apaga os registros. Aproveite e faça o **backup** (Administração > Backup e restauração).
 
 ## Uso mensal
 
@@ -46,7 +47,8 @@ porque isso apaga os registros.
 3. Na primeira abertura do mês seguinte, o app gera a **folha preliminar** do mês anterior.
 4. Em **Fechamento e folha de ponto**, confira as pendências, veja a prévia e toque em **Fechar mês**.
 5. Imprima (AirPrint) e colha as assinaturas, ou envie o PDF e o CSV para a contabilidade.
-6. Precisa corrigir um mês fechado? Use **Abrir retificação**: a versão anterior é mantida e o novo fechamento gera a versão seguinte.
+6. Faça o **backup** e guarde fora do iPad (Administração > Backup e restauração).
+7. Precisa corrigir um mês fechado? Use **Abrir retificação**: a versão anterior é mantida e o novo fechamento gera a versão seguinte.
 
 ## Recomendações de uso
 
@@ -61,6 +63,7 @@ porque isso apaga os registros.
 | --- | --- |
 | `PontoCasa/` | App SwiftUI (telas, banco local SwiftData, Keychain, monitores de rede e relógio) |
 | `PontoCasaCore/` | Regras em Swift puro, com testes automatizados (cálculo da jornada, feriados, hash, PIN, CPF, relógio, contrato) |
+| `docs/MANUAL.md` | Manual de uso (empregada e empregador) |
 | `docs/LIMITACOES.md` | Limitações técnicas e jurídicas |
 | `docs/REGRAS_DE_CALCULO.md` | Como as horas são apuradas |
 | `.github/workflows/ci.yml` | Testes no Linux e compilação do app no macOS a cada envio |
