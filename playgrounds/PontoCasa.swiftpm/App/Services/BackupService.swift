@@ -155,6 +155,34 @@ enum BackupService {
         }
     }
 
+    // MARK: - Recomeçar do zero
+
+    static let resetRequestedKey = "reset.requested"
+
+    /// Apaga todos os dados do app (para recomeçar depois de testes). Antes,
+    /// grava um backup completo na pasta Backups, que não é apagada.
+    static func eraseAll(context: ModelContext) throws -> URL? {
+        let hasData = !isStoreEmpty(context: context)
+            || ((try? context.fetchCount(FetchDescriptor<Employer>())) ?? 0) > 0
+        let backup = hasData ? try writeBackup(context: context) : nil
+        let employees = (try? context.fetch(FetchDescriptor<Employee>())) ?? []
+        for employee in employees {
+            PinStore.delete(for: employee.id)
+        }
+        try context.delete(model: Punch.self)
+        try context.delete(model: PunchAdjustment.self)
+        try context.delete(model: OccurrenceRecord.self)
+        try context.delete(model: CustomHoliday.self)
+        try context.delete(model: MonthReport.self)
+        try context.delete(model: ContractVersion.self)
+        try context.delete(model: AuditEvent.self)
+        try context.delete(model: Employee.self)
+        try context.delete(model: Employer.self)
+        try context.save()
+        lastExportAt = nil
+        return backup
+    }
+
     // MARK: - Restauração
 
     /// Lê e confere um arquivo escolhido pelo usuário.

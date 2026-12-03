@@ -132,4 +132,6 @@ Sideloadly (com o mesmo Apple ID) ou pelo Xcode. Os dados continuam lá. **Nunca
 | Aviso de relógio alterado | Confira Data e Hora em Ajustes; depois, em Administração, toque em "Já conferi o relógio" |
 | Verificação de integridade com problema | Não apague nada. Anote o que apareceu e guarde um backup; o problema fica registrado na auditoria |
 | Empregada esqueceu o PIN | Administração > Alterar PIN da empregada |
+| Terminei os testes e quero começar a valer | Administração > Backup e restauração > Apagar tudo e recomeçar (só antes de o ponto valer; o app guarda um backup antes de apagar) |
+| Duas folgas na semana (ex.: quarta e domingo) | Na jornada contratual, desmarque os dois dias e escolha qual é o descanso semanal remunerado (DSR) |
 | Marcação no dia errado ou passou da meia-noite | A jornada pertence ao dia da entrada; ajuste pelo calendário se necessário |

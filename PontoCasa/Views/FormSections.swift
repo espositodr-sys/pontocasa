@@ -224,7 +224,7 @@ struct ContractSection: View {
                 DatePicker("Vigência a partir de", selection: $draft.effectiveFrom, displayedComponents: .date)
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Dias trabalhados")
+                Text("Dias de trabalho")
                 HStack(spacing: 6) {
                     ForEach(Weekday.mondayFirst) { day in
                         let selected = draft.workdays.contains(day)
@@ -248,7 +248,9 @@ struct ContractSection: View {
             DatePicker("Início do intervalo", selection: $draft.breakStart, displayedComponents: .hourAndMinute)
             Stepper("Intervalo: \(draft.breakDuration) min", value: $draft.breakDuration, in: 0...240, step: 15)
             DatePicker("Saída prevista", selection: $draft.end, displayedComponents: .hourAndMinute)
-            Picker("Descanso semanal", selection: $draft.restDay) {
+            let daysOff = Weekday.mondayFirst.filter { !draft.workdays.contains($0) }
+            LabeledContent("Folgas na semana", value: daysOff.isEmpty ? "nenhuma" : daysOff.map(\.name).joined(separator: " e "))
+            Picker("Descanso semanal remunerado (DSR)", selection: $draft.restDay) {
                 ForEach(Weekday.mondayFirst) { day in
                     Text(day.name).tag(day)
                 }
@@ -262,8 +264,9 @@ struct ContractSection: View {
             Text("Jornada contratual")
         } footer: {
             let warnings = draft.terms.warnings
-            if !warnings.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Toque nos dias para marcar ou desmarcar. Os dias desmarcados são folga (pode haver mais de uma). Escolha qual deles é o descanso semanal remunerado, de preferência o domingo; trabalho nele conta em dobro, e nas demais folgas conta como hora extra.")
+                if !warnings.isEmpty {
                     ForEach(warnings, id: \.self) { warning in
                         Label(warning, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)

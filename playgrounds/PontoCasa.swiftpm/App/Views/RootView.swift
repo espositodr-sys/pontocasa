@@ -8,9 +8,15 @@ struct RootView: View {
     @Query(sort: \Employer.createdAt) private var employers: [Employer]
     @Query(sort: \Employee.createdAt) private var employees: [Employee]
 
+    @AppStorage(BackupService.resetRequestedKey) private var resetRequested = false
+
     var body: some View {
         Group {
-            if let employee = employees.first, !employers.isEmpty, PinStore.hasPin(for: employee.id) {
+            if resetRequested {
+                // Tira todas as telas do caminho antes de apagar os dados.
+                ProgressView("Apagando os dados...")
+                    .task { eraseAll() }
+            } else if let employee = employees.first, !employers.isEmpty, PinStore.hasPin(for: employee.id) {
                 PunchClockView(employee: employee)
             } else if let employee = employees.first, !employers.isEmpty {
                 // Dados restaurados de um backup: falta o PIN (não vai no backup).
@@ -23,15 +29,25 @@ struct RootView: View {
             clock.onAlert = { [context] message in
                 context.audit(.relogio, message, alert: true)
             }
+            guard !resetRequested else { return }
             ensurePreliminary()
             BackupService.automaticBackupIfNeeded(context: context)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            if phase == .active && !resetRequested {
                 ensurePreliminary()
                 BackupService.automaticBackupIfNeeded(context: context)
             }
         }
+    }
+
+    private func eraseAll() {
+        do {
+            _ = try BackupService.eraseAll(context: context)
+        } catch {
+            context.audit(.backup, "Falha ao apagar os dados: \(error.localizedDescription)", alert: true)
+        }
+        resetRequested = false
     }
 
     private func ensurePreliminary() {

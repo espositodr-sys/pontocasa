@@ -22,6 +22,15 @@ enum KeychainStore {
         }
     }
 
+    static func delete(account: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+        SecItemDelete(query as CFDictionary)
+    }
+
     static func get(account: String) -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -47,6 +56,10 @@ enum PinStore {
         let credential = PinHasher.makeCredential(pin: pin)
         let data = try JSONEncoder().encode(credential)
         try KeychainStore.set(data, account: account(for: employeeID))
+    }
+
+    static func delete(for employeeID: UUID) {
+        KeychainStore.delete(account: account(for: employeeID))
     }
 
     static func hasPin(for employeeID: UUID) -> Bool {
