@@ -28,13 +28,30 @@ enum JornadaService {
         return byDay.values.sorted { $0.effectiveFrom < $1.effectiveFrom }
     }
 
+    /// Marcações válidas para o cálculo: originais com os ajustes aplicados.
     static func punches(for employeeID: UUID, from start: Date, to end: Date, in context: ModelContext) -> [PunchEvent] {
         let descriptor = FetchDescriptor<Punch>(
             predicate: #Predicate { $0.employeeID == employeeID && $0.timestamp >= start && $0.timestamp < end },
             sortBy: [SortDescriptor(\.timestamp)]
         )
-        let punches = (try? context.fetch(descriptor)) ?? []
-        return punches.map { PunchEvent(type: $0.type, date: $0.timestamp) }
+        let originals = ((try? context.fetch(descriptor)) ?? []).map {
+            OriginalPunch(id: $0.id, type: $0.type, date: $0.timestamp)
+        }
+        let adjustments = adjustments(for: employeeID, in: context).map(\.input).filter { adjustment in
+            // Inclusões fora do período ficam de fora; correções valem para as originais do período.
+            guard adjustment.kind == .inclusao, let date = adjustment.date else { return true }
+            return date >= start && date < end
+        }
+        return PunchAdjuster.effectiveEvents(originals: originals, adjustments: adjustments)
+            .filter { $0.date >= start && $0.date < end }
+    }
+
+    static func adjustments(for employeeID: UUID, in context: ModelContext) -> [PunchAdjustment] {
+        let descriptor = FetchDescriptor<PunchAdjustment>(
+            predicate: #Predicate { $0.employeeID == employeeID },
+            sortBy: [SortDescriptor(\.createdAt)]
+        )
+        return (try? context.fetch(descriptor)) ?? []
     }
 
     static func occurrences(for employeeID: UUID, in context: ModelContext) -> [DayOccurrence] {

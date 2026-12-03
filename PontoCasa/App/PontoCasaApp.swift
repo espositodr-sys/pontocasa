@@ -20,6 +20,8 @@ struct PontoCasaApp: App {
             AuditEvent.self,
             OccurrenceRecord.self,
             CustomHoliday.self,
+            PunchAdjustment.self,
+            MonthReport.self,
         ])
     }
 }

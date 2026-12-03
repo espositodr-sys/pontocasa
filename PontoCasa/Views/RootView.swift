@@ -19,6 +19,9 @@ struct RootView: View {
             clock.onAlert = { [context] message in
                 context.audit(.relogio, message, alert: true)
             }
+            if let employee = employees.first, !employers.isEmpty {
+                ReportService.ensurePreviousMonthPreliminary(employee: employee, context: context)
+            }
         }
     }
 }
