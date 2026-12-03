@@ -1,0 +1,357 @@
+import SwiftUI
+import SwiftData
+import AudioToolbox
+import PontoCasaCore
+
+/// Tela principal, pensada para um iPad fixo na casa.
+struct PunchClockView: View {
+    let employee: Employee
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(NetworkMonitor.self) private var network
+    @Environment(ClockMonitor.self) private var clock
+
+    @Query private var recent: [Punch]
+
+    @State private var pendingType: PunchType?
+    @State private var confirmation: Punch?
+    @State private var showAdmin = false
+    @State private var authError: String?
+    @State private var saveError: String?
+
+    init(employee: Employee) {
+        self.employee = employee
+        let since = Date().addingTimeInterval(-36 * 3600)
+        _recent = Query(filter: #Predicate<Punch> { $0.timestamp >= since }, sort: \Punch.timestamp)
+    }
+
+    /// Marcações das últimas 30 horas, em ordem cronológica.
+    private var window: [Punch] {
+        let since = Date().addingTimeInterval(-30 * 3600)
+        return recent.filter { $0.timestamp >= since }
+    }
+
+    private var todayPunches: [Punch] {
+        let calendar = Calendar.current
+        let journey = PunchSequence.openJourney(window.map(\.type))
+        // Mostra a jornada em aberto (mesmo que tenha começado ontem) ou, se já
+        // encerrada, as marcações de hoje.
+        if !journey.isEmpty {
+            return Array(window.suffix(journey.count))
+        }
+        return window.filter { calendar.isDateInToday($0.timestamp) }
+    }
+
+    private var currentContract: ContractVersion? {
+        PunchRecorder.contract(for: employee.id, on: .now, in: context)
+    }
+
+    private var suggested: PunchType {
+        let expectsBreak = (currentContract?.breakDurationMinutes ?? 60) > 0
+        return PunchSequence.suggestedNext(after: window.map(\.type), expectsBreak: expectsBreak)
+    }
+
+    private var status: JourneyStatus {
+        PunchSequence.status(after: window.map(\.type))
+    }
+
+    var body: some View {
+        ZStack {
+            Color(.systemGroupedBackground).ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 20) {
+                    header
+                    ClockFace()
+                    statusRow
+                    if let message = clock.lastAlertMessage {
+                        alertBanner(message)
+                    }
+                    buttons
+                    todayList
+                }
+                .padding(sizeClass == .regular ? 32 : 16)
+                .frame(maxWidth: 900)
+                .frame(maxWidth: .infinity)
+            }
+            if let confirmation {
+                ConfirmationOverlay(punch: confirmation) {
+                    self.confirmation = nil
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: confirmation?.id)
+        .sheet(item: $pendingType) { type in
+            PinPadView(employee: employee, type: type) {
+                pendingType = nil
+                register(type)
+            } onCancel: {
+                pendingType = nil
+            }
+        }
+        .fullScreenCover(isPresented: $showAdmin) {
+            AdminView(employee: employee)
+        }
+        .alert("Não foi possível registrar", isPresented: Binding(
+            get: { saveError != nil }, set: { if !$0 { saveError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveError ?? "")
+        }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    // MARK: - Partes da tela
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(employee.fullName)
+                    .font(.title.bold())
+                TimelineView(.everyMinute) { context in
+                    Text(Formatters.longDate.string(from: context.date).capitalizedFirst)
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Button {
+                Task {
+                    switch await AdminAuth.authenticate() {
+                    case .granted:
+                        context.audit(.acessoAdministrativo, "Acesso à área administrativa.")
+                        showAdmin = true
+                    case .denied(let message):
+                        authError = message
+                    }
+                }
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.title2)
+                    .foregroundStyle(Theme.secondary)
+                    .padding(8)
+            }
+            .accessibilityLabel("Área administrativa")
+            .popover(isPresented: Binding(get: { authError != nil }, set: { if !$0 { authError = nil } })) {
+                Text(authError ?? "").padding().frame(maxWidth: 320)
+            }
+        }
+    }
+
+    private var statusRow: some View {
+        HStack(spacing: 12) {
+            StatusPill(icon: Theme.icon(for: network.status), text: network.status.label, color: network.status == .wifi ? .green : .orange)
+            StatusPill(icon: "person.fill.checkmark", text: status.label, color: Theme.brand)
+            if let last = window.last {
+                StatusPill(
+                    icon: "clock.arrow.circlepath",
+                    text: "Último: \(last.type.label) às \(Formatters.shortTime.string(from: last.timestamp))",
+                    color: Theme.secondary
+                )
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func alertBanner(_ message: String) -> some View {
+        Label(message + " Avise o empregador.", systemImage: "exclamationmark.triangle.fill")
+            .font(.callout)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.orange.opacity(0.15))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var buttons: some View {
+        let columns = sizeClass == .regular
+            ? [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
+            : [GridItem(.flexible())]
+        return VStack(spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 16) {
+                ForEach(PunchType.allCases, id: \.self) { type in
+                    PunchButton(type: type, isSuggested: type == suggested) {
+                        pendingType = type
+                    }
+                }
+            }
+            Text("Próxima marcação sugerida: \(suggested.label). Você pode registrar qualquer outra se precisar.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var todayList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Registros da jornada")
+                .font(.headline)
+            if todayPunches.isEmpty {
+                Text("Nenhum registro ainda hoje.")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(todayPunches) { punch in
+                    HStack {
+                        Image(systemName: Theme.icon(for: punch.type))
+                            .foregroundStyle(Theme.color(for: punch.type))
+                        Text(punch.type.label)
+                        if !punch.flags.isEmpty {
+                            Image(systemName: "exclamationmark.circle")
+                                .foregroundStyle(.orange)
+                                .accessibilityLabel("Com observações")
+                        }
+                        Spacer()
+                        Text(Formatters.time(punch.timestamp, in: punch.localTimeZone))
+                            .monospacedDigit()
+                    }
+                    .font(.title3)
+                    .padding(.vertical, 4)
+                    Divider()
+                }
+            }
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    // MARK: - Registro
+
+    private func register(_ type: PunchType) {
+        do {
+            let punch = try PunchRecorder.record(
+                type,
+                employee: employee,
+                context: context,
+                network: network.status,
+                clockFlags: clock.flagsForNewPunch()
+            )
+            AudioServicesPlaySystemSound(1407)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            confirmation = punch
+        } catch {
+            saveError = error.localizedDescription
+        }
+    }
+}
+
+extension PunchType: Identifiable {
+    public var id: String { rawValue }
+}
+
+extension String {
+    var capitalizedFirst: String {
+        prefix(1).uppercased() + dropFirst()
+    }
+}
+
+// MARK: - Componentes
+
+struct ClockFace: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            Text(Formatters.time.string(from: context.date))
+                .font(.system(size: 96, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+                .accessibilityLabel("Hora atual")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+    }
+}
+
+struct StatusPill: View {
+    let icon: String
+    let text: String
+    let color: Color
+
+    var body: some View {
+        Label(text, systemImage: icon)
+            .font(.callout.weight(.medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(color.opacity(0.15))
+            .foregroundStyle(color)
+            .clipShape(Capsule())
+    }
+}
+
+struct PunchButton: View {
+    let type: PunchType
+    let isSuggested: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 10) {
+                Image(systemName: Theme.icon(for: type))
+                    .font(.system(size: 44))
+                Text(type.buttonTitle)
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: 140)
+            .foregroundStyle(.white)
+            .background(Theme.color(for: type).opacity(isSuggested ? 1 : 0.55))
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .overlay {
+                if isSuggested {
+                    RoundedRectangle(cornerRadius: 20)
+                        .strokeBorder(Color.primary.opacity(0.35), lineWidth: 4)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isSuggested ? "Próxima marcação sugerida" : "")
+    }
+}
+
+struct ConfirmationOverlay: View {
+    let punch: Punch
+    let onDismiss: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.45).ignoresSafeArea()
+            VStack(spacing: 16) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 90))
+                    .foregroundStyle(.green)
+                Text(punch.type.confirmationTitle)
+                    .font(.title.bold())
+                Text(Formatters.time(punch.timestamp, in: punch.localTimeZone))
+                    .font(.system(size: 64, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Text(Formatters.dayMonth.string(from: punch.timestamp))
+                    .foregroundStyle(.secondary)
+                if !punch.flags.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(punch.flags, id: \.self) { flag in
+                            Label(flag.label, systemImage: "info.circle")
+                                .font(.callout)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+                Button("OK", action: onDismiss)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+            }
+            .padding(32)
+            .background(.regularMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 28))
+            .padding()
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(6))
+            onDismiss()
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+}
