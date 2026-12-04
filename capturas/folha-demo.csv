@@ -1,0 +1,43 @@
+Data;Dia;Entrada;Saída intervalo;Retorno intervalo;Saída;Total trabalhado;Excedente;Observações
+01/11/2026;Domingo;;;;;;;Descanso semanal
+02/11/2026;Segunda-feira;;;;;;;Feriado: Finados
+03/11/2026;Terça-feira;07:59;12:01;13:01;16:59;8h01;;
+04/11/2026;Quarta-feira;08:02;12:02;13:02;17:02;7h59;;
+05/11/2026;Quinta-feira;07:58;12:02;13:02;16:58;7h59;;
+06/11/2026;Sexta-feira;08:01;12:00;13:00;17:00*;7h59;;* horário ajustado
+07/11/2026;Sábado;;;;;;;Folga
+08/11/2026;Domingo;;;;;;;Descanso semanal
+09/11/2026;Segunda-feira;08:03;12:03;13:03;17:03;7h59;;
+10/11/2026;Terça-feira;07:59;12:01;13:01;16:59;8h01;;
+11/11/2026;Quarta-feira;08:35;12:00;13:00;17:02;7h27;;Não trabalhadas: 0h33
+12/11/2026;Quinta-feira;07:58;12:02;13:02;16:58;7h59;;
+13/11/2026;Sexta-feira;08:01;12:01;13:01;17:01;8h01;;
+14/11/2026;Sábado;;;;;;;Folga
+15/11/2026;Domingo;;;;;;;"Feriado: Proclamação da República; Descanso semanal"
+16/11/2026;Segunda-feira;07:58;12:00;13:00;18:30;9h32;1h32;
+17/11/2026;Terça-feira;07:59;12:01;13:01;16:59;8h01;;
+18/11/2026;Quarta-feira;;;;;;;Folga: Folga combinada
+19/11/2026;Quinta-feira;07:58;12:02;13:02;16:58;7h59;;
+20/11/2026;Sexta-feira;;;;;;;Feriado: Dia Nacional de Zumbi e da Consciência Negra
+21/11/2026;Sábado;;;;;;;Folga
+22/11/2026;Domingo;;;;;;;Descanso semanal
+23/11/2026;Segunda-feira;08:03;12:03;13:03;17:03;7h59;;
+24/11/2026;Terça-feira;07:58;12:00;13:00;18:30;9h32;1h32;
+25/11/2026;Quarta-feira;08:02;12:02;13:02;17:02;7h59;;
+26/11/2026;Quinta-feira;07:58;12:02;13:02;16:58;7h59;;
+27/11/2026;Sexta-feira;08:00;12:00;12:30;17:00;8h31;0h31;Intervalo 31 min menor que o mínimo
+28/11/2026;Sábado;;;;;;;Folga
+29/11/2026;Domingo;;;;;;;Descanso semanal
+30/11/2026;Segunda-feira;08:03;12:03;13:03;17:03;7h59;;
+
+Empregada;Maria Aparecida dos Santos
+Total de horas previstas;144h
+Total de horas trabalhadas;146h56
+Horas excedentes registradas;3h35
+Horas extraordinárias devidas (estimativa);3h35
+Horas não trabalhadas;0h33
+Faltas justificadas / injustificadas;0 / 0
+Feriados trabalhados;0
+Trabalho em domingo/feriado;0h
+Horas noturnas (22h–5h);0h
+Pendências de registro (dias);0
