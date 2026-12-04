@@ -25,7 +25,7 @@ reinstalar a cada 7 dias. O PontoCasa abre de dentro do Playgrounds.
 4. Para deixar o iPad só no PontoCasa, use o **Acesso Guiado** com o app aberto em tela cheia.
 
 Cuidados: **não apague o projeto PontoCasa no Playgrounds**, porque os dados do app podem ir junto, e não
-altere o código. Faça o backup toda semana (Administração > Backup e restauração).
+altere o código. Faça o backup toda semana (Configurações > Backup e restauração).
 
 ## Como instalar no iPad com o Sideloadly (sem Xcode)
 
@@ -43,7 +43,7 @@ Não precisa do Xcode.
 
 **A cada 7 dias**, repita o passo 4 com o mesmo arquivo (ou com a versão mais nova). Os dados continuam no iPad.
 Use **sempre o mesmo Apple ID** e não marque a opção de trocar o *bundle ID*: senão o Sideloadly instala uma
-segunda cópia do app, vazia. Aproveite para fazer o backup (Administração > Backup e restauração).
+segunda cópia do app, vazia. Aproveite para fazer o backup (Configurações > Backup e restauração).
 
 > O Sideloadly é um programa de terceiros e recebe a senha do Apple ID para assinar o app. Por segurança,
 > você pode criar um Apple ID gratuito só para isso.
@@ -71,18 +71,18 @@ Você precisa de um Mac com o **Xcode** (gratuito na App Store do Mac) e de um c
 
 Com a conta gratuita da Apple, o app instalado deixa de abrir depois de 7 dias. **Os dados não se perdem**:
 basta ligar o iPad no Mac, abrir o projeto no Xcode e clicar em ▶︎ de novo. Não apague o app do iPad,
-porque isso apaga os registros. Aproveite e faça o **backup** (Administração > Backup e restauração).
+porque isso apaga os registros. Aproveite e faça o **backup** (Configurações > Backup e restauração).
 
 ## Uso mensal
 
 1. Durante o mês, a empregada marca o ponto no iPad com o PIN.
-2. Se faltar ou houver marcação errada: **Administração > Calendário e ajustes**, toque no dia e inclua, corrija ou
+2. Se faltar ou houver marcação errada: **Histórico > Calendário e ajustes**, toque no dia e inclua, corrija ou
    desconsidere a marcação, sempre com justificativa. Depois, entregue o iPad para a empregada em
    **Ciência da empregada nos ajustes**.
 3. Na primeira abertura do mês seguinte, o app gera a **folha preliminar** do mês anterior.
 4. Em **Fechamento e folha de ponto**, confira as pendências, veja a prévia e toque em **Fechar mês**.
 5. Imprima (AirPrint) e colha as assinaturas, ou envie o PDF e o CSV para a contabilidade.
-6. Faça o **backup** e guarde fora do iPad (Administração > Backup e restauração).
+6. Faça o **backup** e guarde fora do iPad (Configurações > Backup e restauração).
 7. Precisa corrigir um mês fechado? Use **Abrir retificação**: a versão anterior é mantida e o novo fechamento gera a versão seguinte.
 
 ## Recomendações de uso

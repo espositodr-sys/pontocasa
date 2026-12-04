@@ -14,7 +14,7 @@ public enum PunchType: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .entrada: return "Registrar entrada"
         case .inicioIntervalo: return "Iniciar intervalo"
-        case .fimIntervalo: return "Finalizar intervalo"
+        case .fimIntervalo: return "Retornar intervalo"
         case .saida: return "Registrar saída"
         }
     }

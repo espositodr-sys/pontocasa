@@ -248,7 +248,7 @@ struct DayDetailView: View {
                     ForEach(Array(journey.events.enumerated()), id: \.offset) { _, event in
                         HStack {
                             Image(systemName: Theme.icon(for: event.type))
-                                .foregroundStyle(Theme.color(for: event.type))
+                                .foregroundStyle(Theme.accent(for: event.type))
                             Text(event.type.label)
                             Spacer()
                             Text(Formatters.dateTime.string(from: event.date))

@@ -42,7 +42,7 @@ enum TimesheetPDF {
     static let muted = UIColor(white: 0.35, alpha: 1)
     static let grid = UIColor(white: 0.7, alpha: 1)
     static let shade = UIColor(white: 0.93, alpha: 1)
-    static let brand = UIColor(red: 0.055, green: 0.369, blue: 0.435, alpha: 1)
+    static let brand = UIColor(red: 0.659, green: 0.333, blue: 0.157, alpha: 1)  // terracota escura
 
     static func font(_ size: CGFloat, _ weight: UIFont.Weight = .regular) -> UIFont {
         .systemFont(ofSize: size, weight: weight)

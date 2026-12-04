@@ -296,7 +296,7 @@ struct PunchLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Image(systemName: Theme.icon(for: type)).foregroundStyle(Theme.color(for: type))
+                Image(systemName: Theme.icon(for: type)).foregroundStyle(Theme.accent(for: type))
                 Text(type.label)
                     .strikethrough(latest != nil)
                 if let tag { Text(tag).font(.caption).foregroundStyle(.blue) }

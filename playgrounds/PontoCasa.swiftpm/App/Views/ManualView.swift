@@ -31,25 +31,29 @@ enum ManualContent {
     ]
 
     static let employer: [ManualTopic] = [
+        ManualTopic(title: "As quatro seções", icon: "square.grid.2x2", paragraphs: [
+            "**Ponto** é a tela da empregada e fica sempre livre. **Relatórios**, **Histórico** e **Configurações** (no iPhone, **Ajustes**) são do empregador e pedem Face ID, Touch ID ou o código do aparelho.",
+            "Ao voltar para **Ponto**, as seções do empregador se bloqueiam de novo. Elas também se bloqueiam sozinhas depois de 15 minutos ou quando o app sai da tela.",
+        ]),
         ManualTopic(title: "Preparar o iPad", icon: "ipad", paragraphs: [
-            "Configure um **código de acesso** (e Face ID ou Touch ID, se tiver): ele protege esta área administrativa.",
+            "Configure um **código de acesso** (e Face ID ou Touch ID, se tiver): ele protege as seções do empregador.",
             "Deixe ativado **Ajustes > Geral > Data e Hora > Definir Automaticamente**.",
             "Deixe o iPad na tomada, num lugar fixo. Para que ele fique só no PontoCasa, use **Ajustes > Acessibilidade > Acesso Guiado** e toque três vezes no botão lateral com o app aberto.",
         ]),
         ManualTopic(title: "Ajustar uma marcação", icon: "pencil.circle", paragraphs: [
-            "Em **Calendário e ajustes**, toque no dia e escolha **Incluir marcação esquecida**, **Corrigir** ou **Desconsiderar**. A justificativa é obrigatória e aparece na folha.",
-            "Depois, peça para a empregada dar ciência em **Ciência da empregada nos ajustes**.",
+            "Em **Histórico > Calendário e ajustes**, toque no dia e escolha **Incluir marcação esquecida**, **Corrigir** ou **Desconsiderar**. A justificativa é obrigatória e aparece na folha.",
+            "Depois, peça para a empregada dar ciência em **Relatórios > Ciência da empregada**.",
             "O registro original nunca é alterado. Na folha, o horário ajustado aparece com *.",
         ]),
         ManualTopic(title: "Fechar o mês", icon: "lock.doc", paragraphs: [
             "No começo do mês o app gera a **folha preliminar** do mês anterior.",
-            "Em **Fechamento e folha de ponto**, resolva as pendências. Dias sem registro **não viram falta sozinhos**: lance a ocorrência certa (folga, falta, atestado...).",
+            "Em **Relatórios > Fechamento e folha de ponto**, resolva as pendências. Dias sem registro **não viram falta sozinhos**: lance a ocorrência certa (folga, falta, atestado...).",
             "Toque em **Fechar mês e gerar a folha**, imprima por AirPrint ou envie o PDF, e colha as assinaturas.",
             "Para corrigir um mês fechado, use **Abrir retificação**: a versão anterior fica guardada e o novo fechamento gera a versão seguinte.",
             "Guarde as folhas assinadas por pelo menos **5 anos**.",
         ]),
         ManualTopic(title: "Backup", icon: "externaldrive", paragraphs: [
-            "Os dados ficam **só neste iPad**. Toda semana e depois de fechar o mês, use **Backup e restauração > Fazer backup e guardar fora do aparelho** e salve no iCloud Drive, Google Drive, pendrive, AirDrop para o Mac ou no seu e-mail.",
+            "Os dados ficam **só neste iPad**. Toda semana e depois de fechar o mês, use **Configurações > Backup e restauração > Fazer backup e guardar fora do aparelho** e salve no iCloud Drive, Google Drive, pendrive, AirDrop para o Mac ou no seu e-mail.",
             "Um bom momento é quando reinstalar o app, a cada 7 dias.",
             "Para restaurar num iPad novo: instale o app, toque em **Restaurar de um backup** na tela inicial, antes de qualquer cadastro, e depois cadastre um PIN novo para a empregada.",
         ]),
@@ -58,7 +62,7 @@ enum ManualContent {
             "**Nunca apague o app** sem ter um backup recente guardado fora do iPad.",
         ]),
         ManualTopic(title: "Problemas comuns", icon: "wrench.and.screwdriver", paragraphs: [
-            "**Aviso de relógio alterado:** confira Data e Hora em Ajustes e, depois, toque em \"Já conferi o relógio\" nesta área.",
+            "**Aviso de relógio alterado:** confira Data e Hora em Ajustes e, depois, toque em \"Já conferi o relógio\" em **Configurações**.",
             "**Verificação de integridade com problema:** não apague nada; faça um backup e anote o que apareceu. O problema fica registrado na auditoria.",
             "**Jornada que passou da meia-noite:** ela pertence ao dia da entrada.",
         ]),

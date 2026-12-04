@@ -26,14 +26,15 @@ struct PinPadView: View {
             }
             Label(title ?? type.buttonTitle, systemImage: title == nil ? Theme.icon(for: type) : "checkmark.seal.fill")
                 .font(.title2.bold())
-                .foregroundStyle(title == nil ? Theme.color(for: type) : Theme.brand)
+                .foregroundStyle(title == nil ? Theme.accent(for: type) : Theme.brand)
             Text("\(employee.firstName), digite seu PIN")
-                .font(.title3)
+                .font(Casa.title(24))
+                .foregroundStyle(Casa.ink)
 
             HStack(spacing: 16) {
                 ForEach(0..<maxLength, id: \.self) { index in
                     Circle()
-                        .fill(index < digits.count ? Color.primary : Color.secondary.opacity(0.25))
+                        .fill(index < digits.count ? Casa.ink : Casa.inkSoft.opacity(0.2))
                         .frame(width: 18, height: 18)
                 }
             }
@@ -54,10 +55,12 @@ struct PinPadView: View {
                     .frame(maxWidth: 300, minHeight: 54)
             }
             .buttonStyle(.borderedProminent)
-            .tint(title == nil ? Theme.color(for: type) : Theme.brand)
+            .tint(title == nil ? Theme.accent(for: type) : Theme.brand)
             .disabled(!PinHasher.allowedLengths.contains(digits.count) || isLocked)
         }
         .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Casa.cream.ignoresSafeArea())
         .presentationDetents([.large])
     }
 
@@ -89,11 +92,13 @@ struct PinPadView: View {
             } label: {
                 Text(key)
                     .font(.system(size: 32, weight: .medium, design: .rounded))
+                    .foregroundStyle(Casa.ink)
                     .frame(width: 84, height: 84)
-                    .background(Color.secondary.opacity(0.12))
+                    .background(Casa.paper)
                     .clipShape(Circle())
+                    .shadow(color: Casa.honey.opacity(0.15), radius: 6, y: 3)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableStyle())
             .accessibilityLabel(key == "⌫" ? "Apagar" : key)
         }
     }

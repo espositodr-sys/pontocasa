@@ -170,7 +170,11 @@ struct DemoRootView: View {
         let prev = DemoMode.previousMonth
         switch screen {
         case "admin":
-            AdminView(employee: employee)
+            MainShell(employee: employee, initial: .ajustes, unlocked: true)
+        case "relatorios":
+            MainShell(employee: employee, initial: .relatorios, unlocked: true)
+        case "historico":
+            MainShell(employee: employee, initial: .historico, unlocked: true)
         case "calendario":
             NavigationStack { CalendarView(employee: employee, year: prev.year, month: prev.month) }
         case "resumo":
@@ -198,7 +202,7 @@ struct DemoRootView: View {
         case "restaurado":
             DemoRestoredView(year: prev.year, month: prev.month)
         default:
-            PunchClockView(employee: employee)
+            MainShell(employee: employee)
         }
     }
 }

@@ -1,6 +1,6 @@
 # Limitações técnicas e jurídicas
 
-Versão final do MVP (passo 4). Um resumo também aparece no app, em **Administração > Limitações e cuidados**.
+Versão final do MVP (passo 4). Um resumo também aparece no app, em **Configurações > Limitações e cuidados**.
 
 O PontoCasa **não declara conformidade jurídica absoluta**. Ele ajuda a manter um registro idôneo e organizado,
 mas a validação final é da contabilidade ou de um advogado trabalhista.
