@@ -13,7 +13,42 @@ Funciona offline, sem anúncios e sem serviços pagos. Os dados ficam só no apa
 > **backup** completo para fora do aparelho, **restauração** num iPad novo e **manual de uso**
 > ([docs/MANUAL.md](docs/MANUAL.md), também dentro do app).
 
-## Como instalar no iPad ou iPhone (conta Apple gratuita)
+## Como usar no iPad pelo Swift Playgrounds (sem Mac)
+
+O app gratuito **Swift Playground** da Apple roda o PontoCasa direto no iPad, sem Mac, sem Xcode e sem
+reinstalar a cada 7 dias. O PontoCasa abre de dentro do Playgrounds.
+
+1. No iPad, instale o **Swift Playground** pela App Store.
+2. Baixe `PontoCasa.swiftpm` (a pasta `playgrounds/PontoCasa.swiftpm` deste repositório, ou o arquivo
+   `PontoCasa.zip` que o Claude enviou) e salve no app **Arquivos**. Toque no .zip para descompactar.
+3. Toque em **PontoCasa**: ele abre no Playgrounds. Toque em ▶︎ para executar.
+4. Para deixar o iPad só no PontoCasa, use o **Acesso Guiado** com o app aberto em tela cheia.
+
+Cuidados: **não apague o projeto PontoCasa no Playgrounds**, porque os dados do app podem ir junto, e não
+altere o código. Faça o backup toda semana (Administração > Backup e restauração).
+
+## Como instalar no iPad com o Sideloadly (sem Xcode)
+
+Você precisa de um Mac (ou PC com Windows), de um cabo para ligar o iPad e de um Apple ID gratuito.
+Não precisa do Xcode.
+
+1. **Baixe o app pronto.** Nesta página do GitHub, abra **Releases > PontoCasa (mais recente)** e baixe
+   `PontoCasa.ipa`. Ele é gerado automaticamente a cada nova versão.
+2. **Instale o Sideloadly** (gratuito) a partir do site oficial, [sideloadly.io](https://sideloadly.io).
+3. **Prepare o iPad.** Ligue-o ao Mac pelo cabo, desbloqueie e toque em **Confiar**.
+4. **Instale.** Abra o Sideloadly, arraste `PontoCasa.ipa` para a janela, escolha o iPad, digite o Apple ID e
+   clique em **Start**. Ele pede a senha do Apple ID e o código de verificação de dois fatores.
+5. **No iPad, na primeira vez:** ative **Ajustes > Privacidade e Segurança > Modo de Desenvolvedor** (o iPad reinicia)
+   e autorize o seu Apple ID em **Ajustes > Geral > VPN e Gerenciamento de Dispositivos > Confiar**.
+
+**A cada 7 dias**, repita o passo 4 com o mesmo arquivo (ou com a versão mais nova). Os dados continuam no iPad.
+Use **sempre o mesmo Apple ID** e não marque a opção de trocar o *bundle ID*: senão o Sideloadly instala uma
+segunda cópia do app, vazia. Aproveite para fazer o backup (Administração > Backup e restauração).
+
+> O Sideloadly é um programa de terceiros e recebe a senha do Apple ID para assinar o app. Por segurança,
+> você pode criar um Apple ID gratuito só para isso.
+
+## Como instalar pelo Xcode (alternativa)
 
 Você precisa de um Mac com o **Xcode** (gratuito na App Store do Mac) e de um cabo para ligar o iPad ao Mac.
 

@@ -52,6 +52,14 @@ public enum Timesheet {
             notes.append(occurrence.note.isEmpty ? occurrence.kind.label : "\(occurrence.kind.label): \(occurrence.note)")
         }
         if day.isRestDay && journeys.isEmpty { notes.append("Descanso semanal") }
+        let hasContract = !day.issues.contains { if case .noContract = $0 { return true } else { return false } }
+        if hasContract && !day.isRestDay && !day.isScheduledWorkday && day.holiday == nil
+            && day.occurrence == nil && journeys.isEmpty {
+            notes.append("Folga")
+        }
+        if hasContract && !day.isRestDay && !day.isScheduledWorkday && day.holiday == nil && !journeys.isEmpty {
+            notes.append("Trabalho em dia de folga")
+        }
         if journeys.count > 1 { notes.append("\(journeys.count) jornadas no dia") }
         switch day.status {
         case .incomplete: notes.append("Marcação pendente")

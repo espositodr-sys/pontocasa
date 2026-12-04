@@ -97,6 +97,33 @@ final class TimesheetTests: XCTestCase {
         XCTAssertTrue(rows.first { $0.day.day == 13 }!.observations.contains("Descanso semanal"))
         XCTAssertTrue(rows.first { $0.day.day == 13 }!.isNonWorkingDay)
         XCTAssertTrue(rows.first { $0.day.day == 7 }!.observations.contains("Sem registro"))
+        // Sábado fora da escala: folga.
+        XCTAssertEqual(rows.first { $0.day.day == 12 }!.observations, "Folga")
+        XCTAssertTrue(rows.first { $0.day.day == 12 }!.isNonWorkingDay)
+    }
+
+    /// Duas folgas semanais (quarta e domingo): domingo é o descanso semanal
+    /// remunerado; trabalho na quarta conta como hora excedente.
+    func testTwoWeeklyDaysOff() {
+        let terms = ContractTerms(
+            workdays: [.segunda, .terca, .quinta, .sexta, .sabado],
+            startMinute: 480, endMinute: 1020, breakStartMinute: 720, breakDurationMinutes: 60, restDay: .domingo
+        )
+        let punches = [PunchEvent(type: .entrada, date: at(9, 8)), PunchEvent(type: .saida, date: at(9, 12))]
+        let summary = JornadaCalculator.month(
+            year: 2026, month: 12, punches: punches,
+            contracts: [ContractPeriod(effectiveFrom: DayKey(year: 2026, month: 1, day: 1), terms: terms)],
+            calendar: calendar, now: Date(timeIntervalSince1970: 1_900_000_000)
+        )
+        let wednesdayWorked = summary.days.first { $0.day.day == 9 }!
+        XCTAssertEqual(wednesdayWorked.excessMinutes, 240)
+        XCTAssertEqual(wednesdayWorked.restOrHolidayMinutes, 0)
+        let rows = Timesheet.rows(summary, calendar: calendar)
+        XCTAssertTrue(rows.first { $0.day.day == 9 }!.observations.contains("Trabalho em dia de folga"))
+        XCTAssertEqual(rows.first { $0.day.day == 16 }!.observations, "Folga")
+        XCTAssertEqual(rows.first { $0.day.day == 13 }!.observations, "Descanso semanal")
+        XCTAssertTrue(rows.first { $0.day.day == 12 }!.observations.contains("Sem registro"), "sábado é dia de trabalho")
+        XCTAssertEqual(terms.weeklyMinutes, 40 * 60)
     }
 
     func testRowTimesAndAdjustmentMark() {

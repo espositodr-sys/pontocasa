@@ -85,6 +85,19 @@ struct BackupView: View {
                 Text("O app grava uma cópia por dia (guarda as \(BackupService.keepAutomaticBackups) últimas) na pasta PontoCasa > Backups, que aparece no app Arquivos em \"No meu iPad\". Elas protegem contra erros no app, mas se perdem junto com o aparelho ou se o app for apagado.")
             }
 
+            Section {
+                NavigationLink {
+                    ResetView()
+                } label: {
+                    Label("Apagar tudo e recomeçar", systemImage: "trash")
+                        .foregroundStyle(.red)
+                }
+            } header: {
+                Text("Recomeçar do zero")
+            } footer: {
+                Text("Para usar depois de testar o app, antes de começar a valer. Não use depois que o controle de ponto estiver valendo: os registros devem ser guardados por pelo menos 5 anos.")
+            }
+
             Section("Restaurar") {
                 Text("Para restaurar, instale o PontoCasa no aparelho novo (ou reinstale depois de apagado), abra o app e toque em \"Restaurar de um backup\" na tela inicial, antes de fazer qualquer cadastro. Por segurança, o app não restaura por cima de dados existentes: nenhum registro é apagado ou misturado.")
                     .font(.callout)
@@ -300,5 +313,48 @@ struct NewPinView: View {
         } catch {
             errors = ["Não foi possível salvar o PIN: \(error.localizedDescription)"]
         }
+    }
+}
+
+/// Apaga todos os dados para recomeçar (uso após testes). Grava antes um
+/// backup completo na pasta Backups.
+struct ResetView: View {
+    @AppStorage(BackupService.resetRequestedKey) private var resetRequested = false
+    @State private var confirmation = ""
+    @State private var authError: String?
+
+    private let word = "APAGAR"
+
+    var body: some View {
+        Form {
+            Section {
+                Label("Isto apaga o cadastro, as marcações, os ajustes, as ocorrências, as folhas geradas, o histórico e o PIN. O app volta para a tela de cadastro inicial.", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+                Text("Antes de apagar, o app grava um backup completo em PontoCasa > Backups (app Arquivos). Se apagar por engano, use \"Restaurar de um backup\" na tela inicial.")
+                    .font(.callout)
+            }
+            Section {
+                TextField("Digite \(word) para confirmar", text: $confirmation)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                Button(role: .destructive) {
+                    Task {
+                        switch await AdminAuth.authenticate(reason: "Apagar todos os dados do PontoCasa") {
+                        case .granted: resetRequested = true
+                        case .denied(let message): authError = message
+                        }
+                    }
+                } label: {
+                    Label("Apagar tudo e recomeçar", systemImage: "trash.fill")
+                }
+                .disabled(confirmation.trimmingCharacters(in: .whitespaces).uppercased() != word)
+                if let authError {
+                    Text(authError).font(.callout).foregroundStyle(.red)
+                }
+            } footer: {
+                Text("Use só para recomeçar depois de testes, antes de o controle de ponto começar a valer.")
+            }
+        }
+        .navigationTitle("Recomeçar do zero")
     }
 }

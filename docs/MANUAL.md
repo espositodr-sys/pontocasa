@@ -20,6 +20,15 @@ Este manual tem duas partes: o **guia rápido da empregada** (pode ser impresso 
 O botão destacado é a próxima marcação esperada, mas você pode tocar em qualquer outro se precisar.
 O horário registrado é sempre o do momento do toque.
 
+### Avisos na tela
+
+Com o PontoCasa aberto, o iPad toca um som e mostra um aviso:
+- **"Hora de iniciar seu intervalo"**, alguns minutos antes do intervalo previsto.
+- **"Ainda faltam X min de intervalo"**, se tocar em *Retorno do intervalo* antes de completar o intervalo.
+  Você pode continuar no intervalo ou registrar o retorno mesmo assim.
+- **"Faltam X minutos para o término da sua jornada"**, antes da saída prevista.
+- **"Tenha um bom descanso!"**, ao registrar a saída.
+
 ### Se algo der errado
 
 - **Tocou no botão errado ou esqueceu de marcar:** não tem problema. Avise o empregador, que fará um ajuste
@@ -50,7 +59,7 @@ Se discordar de algo, escreva em **Ressalvas** antes de assinar. Assinar não si
 
 ### Primeira configuração
 
-1. Instale o app pelo Xcode (passo a passo no [README](../README.md)).
+1. Instale o app com o Sideloadly ou o Xcode (passo a passo no [README](../README.md)).
 2. No iPad, configure um **código de acesso** e, se quiser, Face ID ou Touch ID: eles protegem a área administrativa.
 3. Ative **Ajustes > Geral > Data e Hora > Definir Automaticamente**.
 4. Abra o PontoCasa e toque em **Começar cadastro**: empregador, empregada, PIN dela e jornada contratual.
@@ -73,6 +82,7 @@ Toque na engrenagem no canto da tela de ponto e confirme com Face ID, Touch ID o
 | Ocorrências | Férias, folgas, faltas, atestados, licenças |
 | Feriados estaduais e municipais | Os nacionais já estão no app |
 | Histórico, integridade e auditoria | Todas as marcações, a verificação da cadeia de hashes e o registro de tudo o que foi feito |
+| Avisos de horário | Ligar ou desligar os avisos e o som, e escolher a antecedência |
 | Backup e restauração | Guardar uma cópia dos dados fora do iPad |
 
 ### Ajustar uma marcação
@@ -105,12 +115,12 @@ Os dados ficam **só no iPad**. Se ele quebrar, for perdido ou o app for apagado
   Ela não protege contra perda do aparelho.
 - **Toda semana e depois de fechar o mês**, faça o backup para fora: **Administração > Backup e restauração >
   Fazer backup e guardar fora do aparelho**, e escolha *Salvar em Arquivos* (iCloud Drive, Google Drive, pendrive),
-  AirDrop para o Mac ou o seu e-mail. Um bom momento é quando reinstalar o app pelo Xcode, a cada 7 dias.
+  AirDrop para o Mac ou o seu e-mail. Um bom momento é quando reinstalar o app, a cada 7 dias.
 - O arquivo tem dados pessoais: guarde-o em local protegido.
 
 ### Restaurar num iPad novo (ou depois de apagar o app)
 
-1. Instale o PontoCasa pelo Xcode.
+1. Instale o PontoCasa (Sideloadly ou Xcode).
 2. Na tela inicial, **antes de fazer qualquer cadastro**, toque em **Restaurar de um backup** e escolha o arquivo
    `PontoCasa_Backup_AAAA-MM-DD_HHMM.json`.
 3. Confira o resumo (empregada, número de marcações, período) e o resultado da conferência, e toque em **Restaurar**.
@@ -119,17 +129,19 @@ Os dados ficam **só no iPad**. Se ele quebrar, for perdido ou o app for apagado
 O app não restaura por cima de dados existentes, para nunca apagar nem misturar registros. A restauração fica
 anotada no histórico de auditoria.
 
-### A cada 7 dias: reinstalar pelo Xcode
+### A cada 7 dias: reinstalar o app
 
-Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac, abra o projeto no Xcode
-e clique em ▶︎. Os dados continuam lá. **Nunca apague o app do iPad** sem ter um backup recente fora dele.
+Com a conta gratuita da Apple, o app deixa de abrir depois de 7 dias. Ligue o iPad no Mac e instale de novo pelo
+Sideloadly (com o mesmo Apple ID) ou pelo Xcode. Os dados continuam lá. **Nunca apague o app do iPad** sem ter um backup recente fora dele.
 
 ### Problemas comuns
 
 | Situação | O que fazer |
 | --- | --- |
-| "Não foi possível abrir o PontoCasa" / app não abre | Passaram 7 dias: reinstale pelo Xcode |
+| "Não foi possível abrir o PontoCasa" / app não abre | Passaram 7 dias: reinstale pelo Sideloadly ou Xcode |
 | Aviso de relógio alterado | Confira Data e Hora em Ajustes; depois, em Administração, toque em "Já conferi o relógio" |
 | Verificação de integridade com problema | Não apague nada. Anote o que apareceu e guarde um backup; o problema fica registrado na auditoria |
 | Empregada esqueceu o PIN | Administração > Alterar PIN da empregada |
+| Terminei os testes e quero começar a valer | Administração > Backup e restauração > Apagar tudo e recomeçar (só antes de o ponto valer; o app guarda um backup antes de apagar) |
+| Duas folgas na semana (ex.: quarta e domingo) | Na jornada contratual, desmarque os dois dias e escolha qual é o descanso semanal remunerado (DSR) |
 | Marcação no dia errado ou passou da meia-noite | A jornada pertence ao dia da entrada; ajuste pelo calendário se necessário |
