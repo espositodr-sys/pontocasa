@@ -20,10 +20,10 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .ponto: return "house.fill"
-        case .relatorios: return "chart.bar.fill"
-        case .historico: return "clock.arrow.circlepath"
-        case .ajustes: return "gearshape.fill"
+        case .ponto: return "house"
+        case .relatorios: return "chart.bar"
+        case .historico: return "clock"
+        case .ajustes: return "gearshape"
         }
     }
 
@@ -59,7 +59,7 @@ struct MainShell: View {
             if sizeClass == .regular {
                 HStack(spacing: 0) {
                     SideMenu(selection: $selection, badges: badges, unlocked: unlocked, lock: lock)
-                    Divider().ignoresSafeArea()
+                    Rectangle().fill(Casa.honey.opacity(0.15)).frame(width: 1).ignoresSafeArea()
                     content
                 }
             } else {
@@ -241,9 +241,9 @@ struct SideMenu: View {
     let lock: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            BrandMark(showsTagline: false)
-                .padding(.bottom, 24)
+        VStack(alignment: .leading, spacing: 6) {
+            BrandMark(stacked: true)
+                .padding(.bottom, 26)
             ForEach(AppSection.allCases) { section in
                 let selected = section == selection
                 Button {
@@ -251,50 +251,59 @@ struct SideMenu: View {
                 } label: {
                     HStack(spacing: 14) {
                         Image(systemName: section.icon)
-                            .font(.title3.weight(.semibold))
-                            .frame(width: 30)
+                            .font(.title3.weight(.regular))
+                            .frame(width: 28)
                         Text(section.title(compact: false))
-                            .font(.headline)
+                            .font(.body.weight(selected ? .semibold : .regular))
                             .lineLimit(1)
                             .fixedSize()
-                        Spacer()
+                        Spacer(minLength: 4)
                         if badges[section] == true {
-                            Circle().fill(Casa.terracotta).frame(width: 9, height: 9)
-                        } else if section.isProtected && !(unlocked && selected) {
-                            Image(systemName: "lock.fill")
-                                .font(.caption)
-                                .foregroundStyle(Casa.inkSoft.opacity(0.6))
+                            Circle().fill(Casa.terracotta).frame(width: 8, height: 8)
                         }
                     }
-                    .foregroundStyle(selected ? Casa.ink : Casa.inkSoft)
+                    .foregroundStyle(Casa.ink)
                     .padding(.horizontal, 14)
-                    .frame(minHeight: 52)
+                    .frame(minHeight: 48)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(selected ? Casa.butter.opacity(0.75) : .clear)
+                            .fill(selected ? Color(hex: 0xF7DCAE) : .clear)
                     )
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
-            Spacer()
             if unlocked && selection.isProtected {
                 Button(action: lock) {
-                    Label("Bloquear", systemImage: "lock.fill")
+                    Label("Bloquear", systemImage: "lock")
                         .font(.callout.weight(.semibold))
                         .foregroundStyle(Casa.terracotta)
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
+                .padding(.top, 8)
             }
+            Spacer()
+            Text(Casa.authors)
+                .font(.footnote)
+                .foregroundStyle(Casa.ink.opacity(0.85))
+                .padding(.leading, 40)
+                .padding(.bottom, 8)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 28)
+        .padding(.horizontal, 16)
+        .padding(.top, 24)
         .padding(.bottom, 20)
-        .frame(width: 260)
+        .frame(width: 250)
         .frame(maxHeight: .infinity)
-        .background(Casa.paper.opacity(0.7).ignoresSafeArea())
+        .background {
+            ZStack(alignment: .bottomLeading) {
+                Color(hex: 0xFBF3E8)
+                TileCorner(leading: true, tileSize: 46)
+                    .frame(width: 250, height: 230)
+            }
+            .ignoresSafeArea()
+        }
     }
 }

@@ -12,6 +12,7 @@ struct PunchClockView: View {
     @Environment(ClockMonitor.self) private var clock
 
     @Query private var recent: [Punch]
+    @Query(sort: \Employer.createdAt) private var employers: [Employer]
 
     @State private var pendingType: PunchType?
     @State private var confirmation: Punch?
@@ -82,43 +83,15 @@ struct PunchClockView: View {
 
     var body: some View {
         ZStack {
-            Casa.cream.ignoresSafeArea()
-            VStack {
-                Spacer()
-                TileFooter(height: sizeClass == .regular ? 110 : 70)
-            }
-            .ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: sizeClass == .regular ? 24 : 16) {
-                    if sizeClass != .regular {
-                        header
-                    }
-                    if sizeClass == .regular {
-                        HStack(alignment: .top, spacing: 24) {
-                            greetingAndClock
-                                .frame(maxWidth: .infinity)
-                            VStack(alignment: .trailing, spacing: 16) {
-                                header
-                                todayCard
-                            }
-                            .frame(width: 340)
-                        }
-                        notices
-                        buttons
-                        recordsButton
-                            .frame(maxWidth: 520)
-                    } else {
-                        greetingAndClock
-                        notices
-                        buttons
-                        todayCard
-                        recordsButton
-                    }
+            background
+            GeometryReader { geo in
+                ScrollView {
+                    layout(width: geo.size.width)
+                        .padding(.horizontal, sizeClass == .regular ? 36 : 16)
+                        .padding(.top, sizeClass == .regular ? 28 : 8)
+                        .padding(.bottom, 48)
+                        .frame(maxWidth: .infinity)
                 }
-                .padding(sizeClass == .regular ? 32 : 16)
-                .padding(.bottom, 40)
-                .frame(maxWidth: 1100)
-                .frame(maxWidth: .infinity)
             }
         if let confirmation {
                 ConfirmationOverlay(punch: confirmation) {
@@ -177,36 +150,115 @@ struct PunchClockView: View {
 
     // MARK: - Partes da tela
 
-    /// No iPad o logotipo já aparece no menu lateral; aqui fica só o status da rede.
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            if sizeClass != .regular {
-                BrandMark(compact: true)
+    private var regular: Bool { sizeClass == .regular }
+
+    /// Fundo creme com um canto de piso hidráulico, como no modelo.
+    private var background: some View {
+        ZStack(alignment: .bottomTrailing) {
+            LinearGradient(colors: [Color(hex: 0xFCF5EA), Color(hex: 0xF6E8D5)], startPoint: .top, endPoint: .bottom)
+            TileCorner(tileSize: regular ? 58 : 40)
+                .frame(width: regular ? 440 : 250, height: regular ? 270 : 150)
+        }
+        .ignoresSafeArea()
+    }
+
+    /// iPad deitado: duas colunas. iPad em pé e iPhone: uma coluna.
+    @ViewBuilder
+    private func layout(width: CGFloat) -> some View {
+        if regular && width >= 960 {
+            HStack(alignment: .top, spacing: 28) {
+                VStack(alignment: .leading, spacing: 22) {
+                    greeting
+                    ClockFace()
+                    notices
+                    buttons
+                }
+                .frame(maxWidth: 560)
+                VStack(spacing: 20) {
+                    networkCard
+                    todayCard
+                    recordsButton
+                }
+                .frame(width: 330)
             }
-            Spacer()
-            StatusPill(
-                icon: Theme.icon(for: network.status),
-                text: sizeClass == .regular ? network.status.label : "",
-                color: network.status == .wifi || network.status == .cabo ? Casa.sage : Casa.terracotta
-            )
+        } else {
+            VStack(alignment: .leading, spacing: regular ? 20 : 14) {
+                if !regular {
+                    BrandMark(compact: true)
+                }
+                greeting
+                networkCard
+                ClockFace(compact: !regular)
+                notices
+                buttons
+                todayCard
+                recordsButton
+            }
+            .frame(maxWidth: 600)
         }
     }
 
-    private var greetingAndClock: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            TimelineView(.everyMinute) { context in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(Theme.greeting(at: context.date)), \(employee.firstName)!")
-                        .font(Casa.title(sizeClass == .regular ? 38 : 28))
-                        .foregroundStyle(Casa.ink)
-                    Text(Formatters.longDate.string(from: context.date).capitalizedFirst)
-                        .font(sizeClass == .regular ? .title3 : .callout)
-                        .foregroundStyle(Casa.inkSoft)
-                }
+    private var greeting: some View {
+        TimelineView(.everyMinute) { context in
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(Theme.greeting(at: context.date))!")
+                    .font(Casa.title(regular ? 44 : 32, weight: .bold))
+                    .foregroundStyle(Casa.ink)
+                Text(Formatters.longDate.string(from: context.date).capitalizedFirst)
+                    .font(regular ? .title3 : .callout)
+                    .foregroundStyle(Casa.ink.opacity(0.8))
             }
-            ClockFace(compact: sizeClass != .regular)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Nome da casa a partir do sobrenome do empregador ("Casa Esposito").
+    private var householdName: String {
+        guard let name = employers.first?.fullName else { return "Nossa casa" }
+        let words = name.split(separator: " ").filter { !$0.hasPrefix("(") }
+        return words.last.map { "Casa \($0)" } ?? "Nossa casa"
+    }
+
+    private var isConnected: Bool {
+        [.wifi, .cabo, .celular, .outra].contains(network.status)
+    }
+
+    private var networkText: String {
+        switch network.status {
+        case .wifi, .cabo, .outra: return "Conectado"
+        case .celular: return "Conectado (dados móveis)"
+        case .offline: return "Sem internet: o ponto funciona assim mesmo"
+        case .desconhecido: return "Verificando a conexão..."
+        }
+    }
+
+    private var networkCard: some View {
+        HStack(spacing: 14) {
+            Image(systemName: Theme.icon(for: network.status))
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(isConnected ? Casa.online : Casa.terracotta)
+                .frame(width: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(householdName)
+                    .font(.headline)
+                    .foregroundStyle(Casa.ink)
+                Text(networkText)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(isConnected ? Casa.online : Casa.terracotta)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "house")
+                .font(.title3)
+                .foregroundStyle(Casa.ink)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .background(Casa.paper)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Casa.ink.opacity(0.06)))
+        .shadow(color: Casa.honey.opacity(0.14), radius: 10, y: 5)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -231,26 +283,19 @@ struct PunchClockView: View {
     }
 
     private var buttons: some View {
-        let compact = sizeClass != .regular
-        let spacing: CGFloat = compact ? 12 : 18
-        // iPhone: 2 x 2. iPad: os quatro lado a lado.
-        let columns = Array(repeating: GridItem(.flexible(), spacing: spacing), count: compact ? 2 : 4)
-        return VStack(spacing: 10) {
-            LazyVGrid(columns: columns, spacing: spacing) {
-                ForEach(PunchType.allCases, id: \.self) { type in
-                    PunchButton(type: type, isSuggested: type == suggested, compact: compact) {
-                        if remindersOn, type == .fimIntervalo,
-                           let left = Reminders.breakMinutesLeft(terms: currentContract?.terms, journey: openJourney, now: .now) {
-                            earlyReturnMinutes = left
-                            return
-                        }
-                        pendingType = type
+        let spacing: CGFloat = regular ? 16 : 12
+        let columns = [GridItem(.flexible(), spacing: spacing), GridItem(.flexible(), spacing: spacing)]
+        return LazyVGrid(columns: columns, spacing: spacing) {
+            ForEach(PunchType.allCases, id: \.self) { type in
+                PunchButton(type: type, isSuggested: type == suggested, compact: !regular) {
+                    if remindersOn, type == .fimIntervalo,
+                       let left = Reminders.breakMinutesLeft(terms: currentContract?.terms, journey: openJourney, now: .now) {
+                        earlyReturnMinutes = left
+                        return
                     }
+                    pendingType = type
                 }
             }
-            Label("Toque no botão destacado e confirme com o seu PIN.", systemImage: "hand.tap")
-                .font(.footnote)
-                .foregroundStyle(Casa.inkSoft)
         }
     }
 
@@ -287,8 +332,13 @@ struct PunchClockView: View {
     private var todayCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("Registros de hoje", systemImage: "calendar")
-                    .font(.headline)
+                Label {
+                    Text("Registros de hoje")
+                } icon: {
+                    Image(systemName: "calendar.badge.clock")
+                        .foregroundStyle(Color(hex: 0xE08A3C))
+                }
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(Casa.ink)
                 Spacer()
                 Text(status.label)
@@ -307,7 +357,7 @@ struct PunchClockView: View {
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Theme.accent(for: type))
                             .frame(width: 28)
-                        Text(type.label)
+                        Text(Theme.todayLabel(for: type))
                             .foregroundStyle(Casa.ink)
                         if let punch, !punch.flags.isEmpty {
                             Image(systemName: "exclamationmark.circle")
@@ -397,7 +447,7 @@ struct ClockFace: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             Text(Formatters.time.string(from: context.date))
-                .font(.system(size: compact ? 64 : 104, weight: .semibold, design: .rounded))
+                .font(.system(size: compact ? 60 : 96, weight: .bold, design: .serif))
                 .monospacedDigit()
                 .foregroundStyle(Casa.ink)
                 .minimumScaleFactor(0.5)
@@ -405,12 +455,16 @@ struct ClockFace: View {
                 .accessibilityLabel("Hora atual")
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, compact ? 10 : 18)
+        .padding(.vertical, compact ? 18 : 30)
         .background(
-            LinearGradient(colors: [Casa.paper, Color(hex: 0xFBF0DF)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Color(hex: 0xFFFBF4), Color(hex: 0xFAEEDB)], startPoint: .top, endPoint: .bottom)
         )
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .shadow(color: Casa.honey.opacity(0.16), radius: 14, x: 0, y: 8)
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5)
+        )
+        .shadow(color: Casa.honey.opacity(0.18), radius: 16, x: 0, y: 8)
     }
 }
 
@@ -446,47 +500,35 @@ struct PunchButton: View {
     var compact = false
     let action: () -> Void
 
+    private let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+
     var body: some View {
         Button(action: action) {
-            VStack(spacing: compact ? 8 : 12) {
+            VStack(spacing: compact ? 6 : 10) {
                 Image(systemName: Theme.icon(for: type))
-                    .font(.system(size: compact ? 28 : 40, weight: .semibold))
-                    .frame(width: compact ? 48 : 68, height: compact ? 48 : 68)
-                    .background(Color.white.opacity(type == .inicioIntervalo ? 0.55 : 0.22))
-                    .clipShape(Circle())
-                Text(type.buttonTitle)
-                    .font(compact ? .headline : .title3.weight(.bold))
+                    .font(.system(size: compact ? 26 : 34, weight: .regular))
+                // Duas linhas, como no modelo: "Registrar / entrada".
+                Text(type.buttonTitle.replacingOccurrences(of: " ", with: "\n"))
+                    .font(compact ? .headline.weight(.medium) : .title3.weight(.medium))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
             }
-            .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: compact ? 120 : 200)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: compact ? 108 : 136)
             .foregroundStyle(Theme.textColor(for: type))
-            .background(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(Theme.color(for: type).gradient)
-            )
+            .background(shape.fill(Theme.gradient(for: type)))
+            .overlay(shape.strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
             .overlay {
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .strokeBorder(Color.white.opacity(isSuggested ? 0.95 : 0), lineWidth: 4)
+                // A próxima marcação esperada ganha um contorno claro.
+                shape
+                    .strokeBorder(Color.white.opacity(isSuggested ? 0.9 : 0), lineWidth: 3)
                     .padding(5)
             }
-            .overlay(alignment: .topTrailing) {
-                if isSuggested {
-                    Text("Agora")
-                        .font(.caption.weight(.bold))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Casa.paper)
-                        .foregroundStyle(Theme.accent(for: type))
-                        .clipShape(Capsule())
-                        .padding(12)
-                }
-            }
-            .shadow(color: Theme.color(for: type).opacity(isSuggested ? 0.45 : 0.18), radius: isSuggested ? 14 : 6, y: isSuggested ? 8 : 3)
+            .shadow(color: Theme.color(for: type).opacity(isSuggested ? 0.5 : 0.28), radius: isSuggested ? 14 : 8, y: 6)
         }
         .buttonStyle(PressableStyle())
+        .accessibilityLabel(type.buttonTitle)
         .accessibilityHint(isSuggested ? "Próxima marcação sugerida" : "")
     }
 }

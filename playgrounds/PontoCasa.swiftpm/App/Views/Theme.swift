@@ -3,11 +3,24 @@ import SwiftUI
 enum Theme {
     /// Terracota da casa (cor de destaque).
     static let brand = Color("AccentColor")
-    // Tons um pouco mais fortes que a paleta, para o texto branco ter bom contraste.
-    static let entry = Color(hex: 0x6E8E62)
-    static let pause = Casa.butter
-    static let back = Color(hex: 0x557A8B)
-    static let exit = Color(hex: 0xC9622F)
+    // Cores dos botões, como no modelo (tons firmes para o texto branco ler bem).
+    static let entry = Color(hex: 0x6F8E5E)
+    static let pause = Color(hex: 0xF4D29A)
+    static let back = Color(hex: 0x6A8CA2)
+    static let exit = Color(hex: 0xC4653A)
+
+    /// Degradê suave de cima (mais claro) para baixo.
+    static func gradient(for type: PunchType) -> LinearGradient {
+        let (top, bottom): (UInt32, UInt32) = {
+            switch type {
+            case .entrada: return (0x86A273, 0x6A8959)
+            case .inicioIntervalo: return (0xF8DFB0, 0xEFC888)
+            case .fimIntervalo: return (0x86A6BA, 0x62859B)
+            case .saida: return (0xD9814F, 0xBD5D31)
+            }
+        }()
+        return LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .top, endPoint: .bottom)
+    }
     static let secondary = Casa.inkSoft
 
     static func color(for type: PunchType) -> Color {
@@ -21,20 +34,24 @@ enum Theme {
 
     /// Cor para ícones e textos sobre fundo claro (o amarelo vira madeira).
     static func accent(for type: PunchType) -> Color {
-        type == .inicioIntervalo ? Casa.honey : color(for: type)
+        switch type {
+        case .inicioIntervalo, .fimIntervalo: return Color(hex: 0xE08A3C)
+        case .saida: return Casa.ink
+        default: return color(for: type)
+        }
     }
 
     /// Cor do texto sobre o botão (o amarelo pede texto escuro).
     static func textColor(for type: PunchType) -> Color {
-        type == .inicioIntervalo ? Casa.ink : .white
+        type == .inicioIntervalo ? Color(hex: 0x4A3522) : .white
     }
 
     static func icon(for type: PunchType) -> String {
         switch type {
-        case .entrada: return "figure.walk.arrival"
-        case .inicioIntervalo: return "cup.and.saucer.fill"
-        case .fimIntervalo: return "arrow.uturn.backward.circle.fill"
-        case .saida: return "figure.walk.departure"
+        case .entrada: return "arrow.right.to.line"
+        case .inicioIntervalo: return "cup.and.saucer"
+        case .fimIntervalo: return "cup.and.saucer"
+        case .saida: return "rectangle.portrait.and.arrow.right"
         }
     }
 
@@ -45,6 +62,16 @@ enum Theme {
         case .inicioIntervalo: return "Bom intervalo!"
         case .fimIntervalo: return "Bem-vinda de volta!"
         case .saida: return "Tenha um bom descanso!"
+        }
+    }
+
+    /// Nome curto para a lista "Registros de hoje", como no modelo.
+    static func todayLabel(for type: PunchType) -> String {
+        switch type {
+        case .entrada: return "Entrada"
+        case .inicioIntervalo: return "Intervalo (início)"
+        case .fimIntervalo: return "Intervalo (retorno)"
+        case .saida: return "Saída"
         }
     }
 
